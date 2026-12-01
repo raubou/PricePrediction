@@ -104,7 +104,7 @@ namespace PricePredictionTest
             var serviceProvider = client.Services.BuildServiceProvider();
             httpClientFactory = serviceProvider.GetService<IHttpClientFactory>();
             var ctxFactory = serviceProvider.GetRequiredService<IDbContextFactory<TmdContext>>();
-            helper = new Helper(_logger, _settings2, _settings3, null, ctxFactory);
+            helper = new Helper(_logger, _settings2, _settings3, null, ctxFactory, httpClientFactory);
             services = new CoinBaseService(_logger, _settings, helper, httpClientFactory, ctxFactory);
             SchwabService = new SchwabServices(_logger, _settings2, httpClientFactory, helper, ctxFactory);
             ETradeService = new ETradeService(_logger, _settings3, httpClientFactory, ctxFactory);

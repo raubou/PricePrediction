@@ -120,33 +120,35 @@ namespace TMD.Services
         }
         public dynamic Get(string baseUrl, string url, string authorization)
         {
-            _httpClient.BaseAddress = new Uri(baseUrl);
-            var request = GetAuthorization(ref _httpClient, HttpMethod.Get, url, authorization, null, "", "");
-            results = _httpClient
-                .SendAsync(request).Result;
-            //.GetAsync($"{url}").Result;
-            if (results.StatusCode != System.Net.HttpStatusCode.OK)
-            {
-                dynamic error = new ExpandoObject();
-                error.errors = new ExpandoObject();
-                error.errors.StatusCode = results.StatusCode;
-                try
-                {
-                    error.errors.Details = results.Content.ReadFromJsonAsync<dynamic>().Result;
-                    //return default(P);
-                    return error;
-                }
-                catch (Exception)
-                {
-                    error.errors.Details = results.Content.ReadAsStringAsync().Result;
-                    //return default(P);
-                    return error;
-                }
-                error = JsonSerializer.SerializeToElement(error);
-                return error;
-            }
             try
             {
+                _httpClient.BaseAddress = new Uri(baseUrl);
+                var request = GetAuthorization(ref _httpClient, HttpMethod.Get, url, authorization, null, "", "");
+                results = _httpClient
+                    .SendAsync(request).Result;
+                //.GetAsync($"{url}").Result;
+                if (results.StatusCode != System.Net.HttpStatusCode.OK)
+                {
+                    dynamic error = new ExpandoObject();
+                    error.errors = new ExpandoObject();
+                    error.errors.StatusCode = results.StatusCode;
+                    try
+                    {
+                        error.errors.Details = results.Content.ReadFromJsonAsync<dynamic>().Result;
+                        //return default(P);
+                        return error;
+                    }
+                    catch (Exception)
+                    {
+                        error.errors.Details = results.Content.ReadAsStringAsync().Result;
+                        //return default(P);
+                        return error;
+                    }
+                    error = JsonSerializer.SerializeToElement(error);
+                    return error;
+                }
+            //try
+            //{
                 return XElement.Parse(results.Content.ReadAsStringAsync().Result);
                 //XmlSerializer serializer = new XmlSerializer(typeof(EtradeAccountInfo));
                 //using var stringReader = new StringReader(results.Content.ReadAsStringAsync().Result);

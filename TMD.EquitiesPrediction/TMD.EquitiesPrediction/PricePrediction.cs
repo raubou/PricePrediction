@@ -144,7 +144,7 @@ class PricePrediction //: BackgroundService
         StartCryptoCheckTask(token);
         do
         {
-            helper = new Helper(logger, SchwabSettings, ETadeSettings, yfapiSettings, ctxFactory);
+            helper = new Helper(logger, SchwabSettings, ETadeSettings, yfapiSettings, ctxFactory, httpClientFactory);
             Helper.Log(logger, LogLevel.Information, "Technical Analysis! Version " + GetAssemblyVersion());
             Helper.Log(logger, LogLevel.Information, $"Run Time {DateTime.Now}");
 

@@ -36,7 +36,7 @@ namespace TMD.PricePrediction
             
             _httpClientFactory = httpClientFactory;
             //_products = products;
-            _helper = new Helper(_logger, null, null, null, contextFactory);
+            _helper = new Helper(_logger, null, null, null, contextFactory, _httpClientFactory);
             coinBaseService = new CoinBaseService(logger, coinBaseSettings, _httpClientFactory/*, _helper*/);
             //Accounts = coinBaseService?.GetAccounts();
             var ctx = contextFactory.CreateDbContext();
@@ -370,8 +370,7 @@ namespace TMD.PricePrediction
                     {
                         Helper.Log(_logger, LogLevel.Error, $"Crypto  {coin.Coin} check error {ex2?.Source} {ex2?.StackTrace} {ex2?.InnerException} {ex2?.Message}.");
                         continue;
-                    }
-                    
+                    }                    
                 }
 
                 //just trade
@@ -383,6 +382,7 @@ namespace TMD.PricePrediction
                 System.Threading.Thread.Sleep(250);
             }
         }
+        //void AnalyiseOwnedCrypto(CryptoTracker2 crypto, JsonObject? results, List<PublicProduct> products)
         void AnalyiseOwnedCrypto(CryptoTracker2 crypto, JsonObject? results, List<PublicProduct> products)
         {
             //calculate percent difference
@@ -500,20 +500,20 @@ namespace TMD.PricePrediction
                 UpdateLastPrice(currentPrice, currentBalance, ref crypto);
             } 
             else
-            if ((currentPrice > pricePurchased) && currentPrice < lastPrice && percentChangeLastPrice > settings.StopLossPercentLastPriceCrypto)
+            if ((currentPrice > pricePurchased) && (currentPrice < lastPrice) && (percentChangeLastPrice > settings?.StopLossPercentLastPriceCrypto))
             {
                 //sell
                 Helper.Log(_logger, LogLevel.Information, $"crypto {crypto.Coin} - ({crypto.Name}) has fallen by more then about {Math.Round(percentChangeLastPrice, 5)}% since last Price Change. Selling.");
                 UpdateLastPrice(currentPrice, currentBalance, ref crypto);
-                _helper.BuySellCrypto(crypto, results, TradeDirection.SELL, currentBalance, coinBaseService, products);
+                _helper?.BuySellCrypto(crypto, results, TradeDirection.SELL, currentBalance, coinBaseService, products);
             }
             else
-            if (currentPrice < pricePurchased && percentChangePricePurchased > settings.StopLossPercentPurchasedCrypto)
+            if ((currentPrice < pricePurchased) && (percentChangePricePurchased > settings?.StopLossPercentPurchasedCrypto))
             {
                 //sell
                 Helper.Log(_logger, LogLevel.Information, $"crypto {crypto.Coin} - ({crypto.Name}) has fallen by more then about {Math.Round(percentChangePricePurchased, 5)}% since price purchased. Selling.");
                 UpdateLastPrice(currentPrice, currentBalance, ref crypto);
-                _helper.BuySellCrypto(crypto, results, TradeDirection.SELL, currentBalance, coinBaseService, products);
+                _helper?.BuySellCrypto(crypto, results, TradeDirection.SELL, currentBalance, coinBaseService, products);
             }
             else
             {

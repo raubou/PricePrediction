@@ -43,7 +43,7 @@ namespace TMD.EquitiesPrediction.StockService
                 decimal totalAvailiableforLongTradeSchwab = 00m;
                 decimal totalAvailiableforLongTradeETrade = 00m;
                 List<BuySellCommodity>? BuySellStockList = new List<BuySellCommodity>();
-                helper = new Helper(_logger, _schwabSettings, _eTradeSettings, _yfapiSettings, _contextFactory);
+                helper = new Helper(_logger, _schwabSettings, _eTradeSettings, _yfapiSettings, _contextFactory, _httpClientFactory);
                 exec1 = new ExecStockPricePredictionSchwab(_logger, _eTradeSettings, _schwabSettings, _httpClientFactory, _contextFactory);
                 exec3 = new ExecStockPricePredictionETrade(_logger, _eTradeSettings, _schwabSettings, _httpClientFactory, _contextFactory);
                 if (_logger.IsEnabled(LogLevel.Information))

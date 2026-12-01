@@ -60,7 +60,7 @@ namespace TMD.PricePrediction.Classes
             //    var context = ctxFactory.CreateDbContext();
             //    _ctx = context;
             //}
-            _helper = new Helper(_logger, _settings2, _settings, null, contextFactory);
+            _helper = new Helper(_logger, _settings2, _settings, null, contextFactory, _httpClientFactory);
             eTradeService = new ETradeService(_logger, _settings, _httpClientFactory, contextFactory);
             services2 = new SchwabServices(_logger, _settings2, _httpClientFactory, _helper, _contextFactory);
         }
@@ -352,35 +352,35 @@ namespace TMD.PricePrediction.Classes
                 {
                     //update price
                     Helper.Log(_logger, LogLevel.Information, $"stock {stock.Symbol} - ({stock.Name}) still within about {Math.Round(percentChangeLastPrice, 5)}% tolerance since last price. Updating last Price.");
-                    UpdateLastPrice(Convert.ToDecimal(results["lastPrice"].ToString()), ref stock);
+                    UpdateLastPrice(Convert.ToDecimal(results?["lastPrice"]?.ToString()), ref stock);
                 }
                 else
                 if (currentPrice < pricePurchased)
                 {
                     //update price
                     Helper.Log(_logger, LogLevel.Information, $"stock {stock.Symbol} - ({stock.Name}) still within about {Math.Round(percentChangeLastPrice, 5)}% tolerance since price purchased. Updating last Price.");
-                    UpdateLastPrice(Convert.ToDecimal(results["lastPrice"].ToString()), ref stock);
+                    UpdateLastPrice(Convert.ToDecimal(results?["lastPrice"]?.ToString()), ref stock);
                 }
                 else
-                if ((currentPrice < pricePurchased) && currentPrice > lastPrice && percentChangeLastPrice > settings.StopLossPercentLastPriceStock)
+                if ((currentPrice < pricePurchased) && (currentPrice > lastPrice) && (percentChangeLastPrice > settings?.StopLossPercentLastPriceStock))
                 {
                     //sell
                     Helper.Log(_logger, LogLevel.Information, $"stock {stock.Symbol} - ({stock.Name}) has fallen by more then about {Math.Round(percentChangeLastPrice, 5)}% since last Price Change. Buying to Cover.");
-                    UpdateLastPrice(Convert.ToDecimal(results["lastPrice"].ToString()), ref stock);
-                    _helper.BuySellStock(stock, results, TradeDirection.BUY_TO_COVER, stock.Quantity, false, eTradeService);
+                    UpdateLastPrice(Convert.ToDecimal(results?["lastPrice"]?.ToString()), ref stock);
+                    _helper?.BuySellStock(stock, results, TradeDirection.BUY_TO_COVER, stock.Quantity, false, eTradeService);
                 }
                 else
-                if (currentPrice > pricePurchased && percentChangePricePurchased > settings.StopLossPercentPurchasedStock)
+                if ((currentPrice > pricePurchased) && (percentChangePricePurchased > settings?.StopLossPercentPurchasedStock))
                 {
                     //sell
                     Helper.Log(_logger, LogLevel.Information, $"stock {stock.Symbol} - ({stock.Name}) has fallen by more then about {Math.Round(percentChangePricePurchased, 5)}% since last Price Purchased. Buying to Cover.");
-                    UpdateLastPrice(Convert.ToDecimal(results["lastPrice"].ToString()), ref stock);
-                    _helper.BuySellStock(stock, results, TradeDirection.BUY_TO_COVER, stock.Quantity, false, eTradeService);
+                    UpdateLastPrice(Convert.ToDecimal(results?["lastPrice"]?.ToString()), ref stock);
+                    _helper?.BuySellStock(stock, results, TradeDirection.BUY_TO_COVER, stock.Quantity, false, eTradeService);
                 }
                 else
                 {
                     Helper.Log(_logger, LogLevel.Information, $"stock {stock.Symbol} - ({stock.Name}) is within limits {Math.Round(percentChangeLastPrice, 5)}%");
-                    UpdateLastPrice(Convert.ToDecimal(results["lastPrice"].ToString()), ref stock);
+                    UpdateLastPrice(Convert.ToDecimal(results?["lastPrice"]?.ToString()), ref stock);
                 }
             }
             else //Going Long
@@ -390,34 +390,34 @@ namespace TMD.PricePrediction.Classes
                 {
                     //update price
                     Helper.Log(_logger, LogLevel.Information, $"stock {stock.Symbol} - ({stock.Name}) still within about {Math.Round(percentChangeLastPrice, 5)}% tolerance since last price. Updating last Price.");
-                    UpdateLastPrice(Convert.ToDecimal(results["lastPrice"].ToString()), ref stock);
+                    UpdateLastPrice(Convert.ToDecimal(results?["lastPrice"]?.ToString()), ref stock);
                 }
                 if (currentPrice > pricePurchased)
                 {
                     //update price
                     Helper.Log(_logger, LogLevel.Information, $"stock {stock.Symbol} - ({stock.Name}) still within about {Math.Round(percentChangeLastPrice, 5)}% tolerance since price purchased. Updating last Price.");
-                    UpdateLastPrice(Convert.ToDecimal(results["lastPrice"].ToString()), ref stock);
+                    UpdateLastPrice(Convert.ToDecimal(results?["lastPrice"]?.ToString()), ref stock);
                 }
                 else
-                if ((currentPrice > pricePurchased) && currentPrice < lastPrice && percentChangeLastPrice > settings.StopLossPercentLastPriceCrypto)
+                if ((currentPrice > pricePurchased) && currentPrice < lastPrice && percentChangeLastPrice > settings?.StopLossPercentLastPriceCrypto)
                 {
                     //sell
                     Helper.Log(_logger, LogLevel.Information, $"stock {stock.Symbol} - ({stock.Name}) has fallen by more then about {Math.Round(percentChangeLastPrice, 5)}% since last Price Change. Selling.");
-                    UpdateLastPrice(Convert.ToDecimal(results["lastPrice"].ToString()), ref stock);
+                    UpdateLastPrice(Convert.ToDecimal(results?["lastPrice"]?.ToString()), ref stock);
                     _helper.BuySellStock(stock, results, TradeDirection.SELL, stock.Quantity, false, eTradeService);
                 }
                 else                
-                if (currentPrice < pricePurchased && percentChangePricePurchased > settings.StopLossPercentPurchasedCrypto)
+                if (currentPrice < pricePurchased && percentChangePricePurchased > settings?.StopLossPercentPurchasedCrypto)
                 {
                     //sell
                     Helper.Log(_logger, LogLevel.Information, $"stock {stock.Symbol} - ({stock.Name}) has fallen by more then about {Math.Round(percentChangePricePurchased, 5)}% since last Price Purchased. Selling.");
-                    UpdateLastPrice(Convert.ToDecimal(results["lastPrice"].ToString()), ref stock);
+                    UpdateLastPrice(Convert.ToDecimal(results?["lastPrice"]?.ToString()), ref stock);
                     _helper.BuySellStock(stock, results, TradeDirection.SELL, stock.Quantity, false, eTradeService);
                 }
                 else
                 {
                     Helper.Log(_logger, LogLevel.Information, $"stock {stock.Symbol} - ({stock.Name}) is within limits {Math.Round(percentChangeLastPrice, 5)}%");
-                    UpdateLastPrice(Convert.ToDecimal(results["lastPrice"].ToString()), ref stock);
+                    UpdateLastPrice(Convert.ToDecimal(results?["lastPrice"]?.ToString()), ref stock);
                 }
             }
         }

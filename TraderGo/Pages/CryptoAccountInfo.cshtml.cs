@@ -33,7 +33,7 @@ namespace TraderGo.Pages
             _settings = settings.Value;
             _factory = factory;
             coinBaseService = new CoinBaseService(_logger, _settings, _factory/*, new Helper(new TMDInvestments.Context.TmdContext())*/);
-            _helper = new Helper(_logger, null, null, null, contextFactory);
+            _helper = new Helper(_logger, null, null, null, contextFactory, _factory);
         }
 
         public override IActionResult Execute()

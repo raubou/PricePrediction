@@ -30,7 +30,7 @@ namespace TraderGo.Pages
             _logger = logger;
             _settings = settings.Value;
             _factory = factory;
-            _helper = new Helper(_logger, null, null, null, contextFactory);
+            _helper = new Helper(_logger, null, null, null, contextFactory, _factory);
             SchwabService = new SchwabServices(_logger, _settings, _factory, _helper, contextFactory);
             _traderGoService = new TraderGoService(yfapiSettings.Value, _logger, SchwabService, _helper, _factory, false, contextFactory);
         }

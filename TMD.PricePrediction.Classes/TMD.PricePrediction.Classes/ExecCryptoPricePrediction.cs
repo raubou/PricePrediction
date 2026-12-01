@@ -40,7 +40,7 @@ namespace TMD.PricePrediction.Classes
             //_ctx = ctx;
             //_taapiSettings = taAPISettings;
             //_helper = helper;
-            _helper = new Helper(_logger, null, null, null, contextFactory);
+            _helper = new Helper(_logger, null, null, null, contextFactory, _httpClientFactory);
             //coinBaseService = new CoinBaseService(logger, settings, _httpClientFactory/*, _helper*/);
             coinBaseService = new CoinBaseService(logger, settings, _helper, _httpClientFactory, contextFactory);
             //taapiService = new TaAPIService(_logger, _taapiSettings, _httpClientFactory);
@@ -638,9 +638,9 @@ namespace TMD.PricePrediction.Classes
 
                 var result = item.Results;
                 var direction = item.Direction;
-                if(perCrypto > 5)
+                if(perCrypto > 3)
                 {
-                    perCrypto = 5;
+                    perCrypto = 3;
                 }
                 if(perCrypto < 2)
                 {
@@ -656,31 +656,31 @@ namespace TMD.PricePrediction.Classes
             }
         }
 
-        void CalculatePurchaseAmount2(decimal? availiabletoTrade, List<PublicProduct>? products, IQueryable<CryptoTracker2> cryptoTracker, ref List<BuySellCommodity> BuySellCryptoList)
-        {
-            if (cryptoTracker.Count() >= settings.MaxNumberofCryptotoBuy)
-                return;
-            int cryptoCnt = 0;
-            //var totalCanBuy = (BuySellCryptoList.Count() > (settings.MaxNumberofCryptotoBuy - cryptoTracker.Count())) ? (settings.MaxNumberofCryptotoBuy - cryptoTracker.Count()) : BuySellCryptoList.Count();
-            //decimal? perCrypto = (availiabletoTrade / totalCanBuy) > settings.MaxDollarAmountPerCrypto ? (availiabletoTrade < settings.MaxDollarAmountPerCrypto) ? availiabletoTrade : settings.MaxDollarAmountPerCrypto : (availiabletoTrade / totalCanBuy);
-            decimal perCrypto = 2m;
-            foreach (var item in BuySellCryptoList)
-            {
-                if ((cryptoTracker.Count() + cryptoCnt) >= settings.MaxNumberofCryptotoBuy)
-                    break;
+        //void CalculatePurchaseAmount2(decimal? availiabletoTrade, List<PublicProduct>? products, IQueryable<CryptoTracker2> cryptoTracker, ref List<BuySellCommodity> BuySellCryptoList)
+        //{
+        //    if (cryptoTracker.Count() >= settings.MaxNumberofCryptotoBuy)
+        //        return;
+        //    int cryptoCnt = 0;
+        //    //var totalCanBuy = (BuySellCryptoList.Count() > (settings.MaxNumberofCryptotoBuy - cryptoTracker.Count())) ? (settings.MaxNumberofCryptotoBuy - cryptoTracker.Count()) : BuySellCryptoList.Count();
+        //    //decimal? perCrypto = (availiabletoTrade / totalCanBuy) > settings.MaxDollarAmountPerCrypto ? (availiabletoTrade < settings.MaxDollarAmountPerCrypto) ? availiabletoTrade : settings.MaxDollarAmountPerCrypto : (availiabletoTrade / totalCanBuy);
+        //    decimal perCrypto = 2m;
+        //    foreach (var item in BuySellCryptoList)
+        //    {
+        //        if ((cryptoTracker.Count() + cryptoCnt) >= settings.MaxNumberofCryptotoBuy)
+        //            break;
 
-                var result = item.Results;
-                var direction = item.Direction;
-                //bool sellShort = (direction == TradeDirection.SELL_SHORT) ? true : false;
-                //if (perCrypto >= 5)
-                //{
-                _helper.BuySellCrypto(null, result, direction, Math.Round(perCrypto, 5), coinBaseService, products);
-                    //if (!alreadyQueuedStock.Where(x => x.Coin == result["Symbol"].ToString()).Any())
-                    //    QueueCryptotoBuy(result, direction, Math.Round((decimal)perCrypto, 5));
-                    cryptoCnt++;
-                //}
-            }
-        }
+        //        var result = item.Results;
+        //        var direction = item.Direction;
+        //        //bool sellShort = (direction == TradeDirection.SELL_SHORT) ? true : false;
+        //        //if (perCrypto >= 5)
+        //        //{
+        //        _helper.BuySellCrypto(null, result, direction, Math.Round(perCrypto, 5), coinBaseService, products);
+        //            //if (!alreadyQueuedStock.Where(x => x.Coin == result["Symbol"].ToString()).Any())
+        //            //    QueueCryptotoBuy(result, direction, Math.Round((decimal)perCrypto, 5));
+        //            cryptoCnt++;
+        //        //}
+        //    }
+        //}
         //public void ClearOrphanWallets()
         //{
         //    CryptoTracker2? coin = null;

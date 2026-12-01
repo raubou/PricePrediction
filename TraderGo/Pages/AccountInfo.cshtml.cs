@@ -48,7 +48,7 @@ namespace TraderGo.Pages
             _settings = settings?.Value;
             _settings2 = settings2?.Value;
             _factory = factory;
-            helper = new Helper(_logger, _settings, _settings2, null, contextFactory);
+            helper = new Helper(_logger, _settings, _settings2, null, contextFactory, _factory);
             schwabServices = new SchwabServices(_logger, _settings, _factory, contextFactory);
             services2 = new ETradeService(_logger, _settings2, _factory, contextFactory);
             //AccountInfo = new JsonElement();

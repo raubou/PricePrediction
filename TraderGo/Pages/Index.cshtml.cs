@@ -39,7 +39,7 @@ namespace TraderGo.Pages
             _factory = factory;
             _marketMgr = new Manager(connectionSettings?.Value?.Connection, "",null);
             //_NewsMgr = new Manager(connectionSettings2?.Value?.Connection, "", _logger);
-            _helper = new Helper(_logger, null, null, null, contextFactory);
+            _helper = new Helper(_logger, null, null, null, contextFactory, _factory);
             services = new SchwabServices(_logger, _settings, _factory, contextFactory);
             _traderGoService = new TraderGoService(yfapiSettings.Value,_logger, services, _helper,  _factory, false, contextFactory);
             

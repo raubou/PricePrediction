@@ -55,7 +55,7 @@ namespace PricePredictionTest
             var serviceProvider = client.Services.BuildServiceProvider();
             httpClientFactory = serviceProvider.GetService<IHttpClientFactory>();
             _settings = ctx.RulesEngine.FirstOrDefault();
-            _helper = new Helper(_logger, _settings2, _settings3, null, null);
+            _helper = new Helper(_logger, _settings2, _settings3, null, null, httpClientFactory);
             coinBaseService = new CoinBaseService(_logger, coinBaseSettings/*, _taApiSettings*/, httpClientFactory/*, helper*/);
             kalshiService = new KalshiService(_logger, httpClientFactory);
         }

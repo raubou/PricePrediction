@@ -90,7 +90,7 @@ namespace TMD.PricePrediction
         //    //rulesEngine = _ctx.RulesEngine.FirstOrDefault();
         //    SetTimeZone();
         //}
-        public Helper(ILogger logger, SchwabSettings settings, ETradeSettings settings2, yfapiSettings yfapiSettings, IDbContextFactory<TmdContext> contextFactory)
+        public Helper(ILogger logger, SchwabSettings settings, ETradeSettings settings2, yfapiSettings yfapiSettings, IDbContextFactory<TmdContext> contextFactory, IHttpClientFactory factory)
         {
             //var services = new ServiceCollection();
             //var serviceProvider = services.BuildServiceProvider();
@@ -106,7 +106,7 @@ namespace TMD.PricePrediction
             _settings = settings;
             _settings2 = settings2;
             _yfapiSettings = yfapiSettings;
-            //_ctx = ctx;
+            _factory = factory;
             if (_settings != null)
                 schwabServices = new SchwabServices(_logger, _settings, _factory, this, contextFactory);
             if (_settings2 != null)
@@ -1140,7 +1140,7 @@ namespace TMD.PricePrediction
 
             //Thanksgiving Day
             if ((runTime.Month == 11 && runTime.DayOfWeek == DayOfWeek.Thursday && runTime.Day > 24 && runTime.Day <= 30) ||
-                (runTime.Month == 11 && runTime.DayOfWeek == DayOfWeek.Friday && runTime.Day > 24 && runTime.Day <= 30 && runTime.Hour >= 1))
+                (runTime.Month == 11 && runTime.DayOfWeek == DayOfWeek.Friday && runTime.Day > 24 && runTime.Day <= 30 && runTime.Hour >= 13))
                 run = false;
 
             //Christmas

@@ -47,7 +47,7 @@ namespace TMD.EquitiesPrediction.Service
 
             //}, stoppingToken, TaskCreationOptions.LongRunning);
             //Task.Run(() => task1.Start());
-            _helper = new Helper(_logger, null, null, null, _contextFactory);
+            _helper = new Helper(_logger, null, null, null, _contextFactory, _httpClientFactory);
             execKalshiPricePrediction = new ExecKalshiPricePrediction(_logger, _coinBaseSettings, _httpClientFactory, _helper, _contextFactory);
             //KalshiBalanceAndBuy(stoppingToken);
 
