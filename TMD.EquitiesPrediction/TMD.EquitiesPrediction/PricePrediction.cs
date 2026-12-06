@@ -95,8 +95,8 @@ class PricePrediction //: BackgroundService
 
         var client = builder.Services.AddHttpClient("TMD")
         .UseSocketsHttpHandler((handler, _) =>
-            handler.PooledConnectionLifetime = TimeSpan.FromMinutes(7)) // Recreate connection every 2 minutes
-        .SetHandlerLifetime(Timeout.InfiniteTimeSpan); // Disable rotation, as it is handled by PooledConnectionLifetime
+            handler.PooledConnectionLifetime = TimeSpan.FromMinutes(2)).RemoveAllLoggers(); // Recreate connection every 2 minutes
+        //.SetHandlerLifetime(Timeout.InfiniteTimeSpan); // Disable rotation, as it is handled by PooledConnectionLifetime
         builder.Services.RemoveAll<IHttpMessageHandlerBuilderFilter>();
 
         var serviceProvider = client.Services.BuildServiceProvider();

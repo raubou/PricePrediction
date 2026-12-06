@@ -10,8 +10,8 @@ builder.Services.Configure<KalshiSettings>(builder.Configuration.GetSection("kal
 builder.Services.Configure<CoinBaseSettings>(builder.Configuration.GetSection("CoinBase"));
 builder.Services.AddHttpClient("TMD")
         .UseSocketsHttpHandler((handler, _) =>
-            handler.PooledConnectionLifetime = TimeSpan.FromMinutes(7)) // Recreate connection every 2 minutes
-        .SetHandlerLifetime(Timeout.InfiniteTimeSpan).RemoveAllLoggers();
+            handler.PooledConnectionLifetime = TimeSpan.FromMinutes(2)).RemoveAllLoggers(); // Recreate connection every 2 minutes
+        //.SetHandlerLifetime(Timeout.InfiniteTimeSpan).RemoveAllLoggers();
 builder.Services.AddDbContextFactory<TmdContext>(options =>
     options.UseSqlServer(builder.Configuration.GetSection("ConnectionStrings").GetSection("connection").Value));
 builder.Services.AddHostedService<Worker>();

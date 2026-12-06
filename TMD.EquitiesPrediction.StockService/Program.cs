@@ -14,8 +14,8 @@ builder.Services.Configure<ETradeSettings>(builder.Configuration.GetSection("ETr
 builder.Services.Configure<yfapiSettings>(builder.Configuration.GetSection("yfapi"));
 builder.Services.AddHttpClient("TMD")
         .UseSocketsHttpHandler((handler, _) =>
-            handler.PooledConnectionLifetime = TimeSpan.FromMinutes(2)) // Recreate connection every 2 minutes
-        .SetHandlerLifetime(Timeout.InfiniteTimeSpan);
+            handler.PooledConnectionLifetime = TimeSpan.FromMinutes(2)).RemoveAllLoggers(); // Recreate connection every 2 minutes
+        //.SetHandlerLifetime(Timeout.InfiniteTimeSpan);
 builder.Services.AddDbContextFactory<TmdContext>(options =>
     options.UseSqlServer(builder.Configuration.GetSection("ConnectionStrings").GetSection("connection").Value));
 builder.Services.AddHostedService<Worker>();

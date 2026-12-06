@@ -51,9 +51,13 @@ namespace TMD.EquitiesPrediction.StockService
                     _logger.LogInformation("Worker running at: {time}", DateTimeOffset.Now);
                 }
                 ///Test
-                //BuySellStockList = helper.GetQuoteList2();
-                //exec3.Exec(totalAvailiableforLongTradeETrade, stoppingToken, ref BuySellStockList);
                 //helper.CheckETradeOrderStatus(ref totalAvailiableforLongTradeETrade);
+                //helper.CheckSchwabOrderStatus(ref totalAvailiableforLongTradeSchwab);
+                //totalAvailiableforLongTradeSchwab = 50m;
+                //if (totalAvailiableforLongTradeSchwab > 5 || totalAvailiableforLongTradeETrade > 5)
+                //    BuySellStockList = helper.GetQuoteList2();
+                //exec3.Exec(totalAvailiableforLongTradeETrade, stoppingToken, ref BuySellStockList);
+                //exec1.Exec(totalAvailiableforLongTradeSchwab, stoppingToken, ref BuySellStockList);
                 //helper.UnloadAgingStocks();                
                 ///Test
                 //if (helper.IsMarketOpenAndPeakForTrading())
@@ -78,7 +82,7 @@ namespace TMD.EquitiesPrediction.StockService
                 //        BuySellStockList = helper.GetQuoteList2();
                 //    //exec1.Exec(totalAvailiableforLongTradeSchwab, stoppingToken, ref BuySellStockList);                    
                 //}
-                if(helper.IsNotHolidayorWeekend() || isMarketOpen)
+                if (helper.IsNotHolidayorWeekend() || isMarketOpen)
                 {
                     helper.CheckETradeOrderStatus(ref totalAvailiableforLongTradeETrade);
                     helper.CheckSchwabOrderStatus(ref totalAvailiableforLongTradeSchwab);

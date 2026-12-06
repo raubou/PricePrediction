@@ -14,6 +14,7 @@ using System.Xml.Linq;
 using System.Xml.Serialization;
 using TMDInvestments.Models;
 using TMDInvestments.Models.Models.Polygon;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 
 namespace TMD.Services
@@ -144,11 +145,17 @@ namespace TMD.Services
                         //return default(P);
                         return error;
                     }
-                    error = JsonSerializer.SerializeToElement(error);
-                    return error;
+                    //error = JsonSerializer.SerializeToElement(error);
+                    //return error;
                 }
-            //try
-            //{
+            }
+            catch (Exception)
+            {
+                //return results.Content.ReadAsStringAsync().Result;
+                return default(P);
+            }
+            try
+            {
                 return XElement.Parse(results.Content.ReadAsStringAsync().Result);
                 //XmlSerializer serializer = new XmlSerializer(typeof(EtradeAccountInfo));
                 //using var stringReader = new StringReader(results.Content.ReadAsStringAsync().Result);
@@ -214,15 +221,23 @@ namespace TMD.Services
         }
         public P? GetModel(string baseUrl, string url, string authorization, Dictionary<string, object> additionalHeaders = null)
         {
+            dynamic error = new ExpandoObject();
+            error.errors = new ExpandoObject();
             _httpClient.BaseAddress = new Uri(baseUrl);
-            var request = GetAuthorization(ref _httpClient, HttpMethod.Get, url, authorization, additionalHeaders, "", "");
-            results = _httpClient
+            try
+            {
+                var request = GetAuthorization(ref _httpClient, HttpMethod.Get, url, authorization, additionalHeaders, "", "");
+                results = _httpClient
                 .SendAsync(request).Result;
-            //.GetAsync($"{url}").Result;
+            }
+            catch (Exception)
+            {
+                //error.errors.Details = results.Content.ReadAsStringAsync().Result;
+                return default(P);
+            }
             if (results.StatusCode != System.Net.HttpStatusCode.OK)
             {
-                dynamic error = new ExpandoObject();
-                error.errors = new ExpandoObject();
+
                 error.errors.StatusCode = results.StatusCode;
                 try
                 {
