@@ -659,7 +659,7 @@ namespace TMD.PricePrediction
             DateTime? minDate = DateTime.MinValue;
             var StockHold24Hr = _ctx?.StockTracker2?.AsNoTracking()?.AsEnumerable()?.Where(x => x.PriceSold != null && x.DateSold != null && Math.Abs((x.DateSold - easternTime).Value.TotalHours) < 24).Select(y => new { Symbol = y.Symbol, DateSold = y.DateSold, DateUpdated = y.DateUpdated }).ToList();
 
-            var movers = schwabServices.GetArbitrage().Result;
+            var movers = schwabServices?.GetArbitrage().Result;
             var GainersandLosers = _traderGoService.GetGainersandLosers(true);
             foreach (var gainer in GainersandLosers.Gainers)
             {
@@ -703,6 +703,7 @@ namespace TMD.PricePrediction
                 }
                 AddToList(loser, ref BuySellStockList);
             }
+            if(movers is not null)
             foreach (var mover in movers)
             {
                 if (mover == null || string.IsNullOrEmpty(mover["Symbol"].ToString()))
@@ -1644,6 +1645,11 @@ namespace TMD.PricePrediction
             //var positions = securitiesAccount?.Element("AccountPortfolio")?.Elements("Position").ToList();
             //List<XElement> positions = services2?.Portfolio().Element("AccountPortfolio")?.Elements("Position").ToList();
             var portfolio = services2?.Portfolio();
+            if(portfolio == null)
+            {
+                Log(_logger, LogLevel.Error, $"Error in CheckOrderStatus - Portfolio is null");
+                return;
+            }
             positions = portfolio?.Element("AccountPortfolio")?.Elements("Position");//.ToList();
 
             //decimal cash = Convert.ToDecimal(securitiesAccount.Element("cashBuyingPower").Value.ToString());
@@ -1890,7 +1896,7 @@ namespace TMD.PricePrediction
         public void UnloadAgingStocks()
         {
             var agingStock = _ctx?.StockTracker2?.ToList()?.Where(x => x.PriceSold == null && x.DateSold == null && x.Status == "FILLED"
-            && Math.Abs((x.DateCreated - easternTime).Value.TotalDays) > 5).ToList();
+            && Math.Abs((x.DateCreated - easternTime).Value.TotalDays) > 7).ToList();
             foreach (var stock in agingStock)
             {
                 var results = schwabServices.GetQuoteAsync(stock.Symbol).Result;

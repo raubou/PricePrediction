@@ -50,11 +50,11 @@ namespace TraderGo.Pages
             //Markets = _marketMgr.GetMarkets();
             //GainersandLosers = _marketMgr.GetGainersandLosers();
             //Markets = JsonArray.Create(_traderGoService.GetMarkets());
-            Markets = _traderGoService.GetMarkets();
-            GainersandLosers = _traderGoService.GetGainersandLosers(false);
+            Markets = _traderGoService?.GetMarkets();
+            GainersandLosers = _traderGoService?.GetGainersandLosers(false);
             //Movers = services.GetMovers("$SPX");
             TmdContext ctx = new TmdContext();
-            var stockTracker = ctx.StockTracker2.ToList();
+            var stockTracker = ctx?.StockTracker2.ToList();
             return null;
         }
     }

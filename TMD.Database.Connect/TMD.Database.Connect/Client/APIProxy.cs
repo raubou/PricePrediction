@@ -184,71 +184,79 @@ namespace TMD.Database.Connect.APIProxy
             T results = default(T);
             _client.DefaultRequestHeaders.Clear();
             if (accept != string.Empty)
-                    _client.DefaultRequestHeaders
-                      .Accept
-                      .Add(new MediaTypeWithQualityHeaderValue(accept));
-                HttpResponseMessage responseMsg = _client.SendAsync(request).Result;
-                if (responseMsg.IsSuccessStatusCode)
+                _client.DefaultRequestHeaders
+                  .Accept
+                  .Add(new MediaTypeWithQualityHeaderValue(accept));
+            HttpResponseMessage? responseMsg;// = _client.SendAsync(request).Result;
+            try
+            {
+                responseMsg = _client.SendAsync(request).Result;
+            }
+            catch (System.Exception)
+            {
+                return results;
+            }
+            if (responseMsg.IsSuccessStatusCode)
+            {
+                try
+                {
+                    results = JsonSerializer.DeserializeAsync<T>(responseMsg.Content.ReadAsStreamAsync().Result, InitialSerializerOptions()).Result;
+                }
+                catch (System.Exception ex)
                 {
                     try
                     {
-                        results = JsonSerializer.DeserializeAsync<T>(responseMsg.Content.ReadAsStreamAsync().Result, InitialSerializerOptions()).Result;
+                        //dynamic response = new ExpandoObject(); 
+                        var responseStream = responseMsg.Content.ReadAsStringAsync().Result;
+                        //XDocument doc = XDocument.Parse(responseStream);
+                        //var descendants = doc.Descendants().Elements();
+                        //foreach (var link in links)
+                        //{
+                        //response.doc = doc;
+                        //response = descendants;
+                        //}
+                        var serializer = new XmlSerializer(typeof(T));
+                        //doc.Descendants("link").ToString();
+                        //var links = doc.Descendants("links").Elements();
+                        //StringReader reader = new StringReader(string.Concat(links.Select(x => x.ToString())));
+                        StringReader reader = new StringReader(responseStream);
+                        results = (T)serializer.Deserialize(reader);
+                        //results = response;
+                        //results = (T)descendants;
+                        //results = (T)doc;
                     }
-                    catch (System.Exception ex)
+                    catch (System.Exception ex2)
                     {
+                        //
                         try
                         {
-                            //dynamic response = new ExpandoObject(); 
+                            dynamic response = new ExpandoObject();
                             var responseStream = responseMsg.Content.ReadAsStringAsync().Result;
-                            //XDocument doc = XDocument.Parse(responseStream);
-                            //var descendants = doc.Descendants().Elements();
-                            //foreach (var link in links)
-                            //{
-                            //response.doc = doc;
-                            //response = descendants;
-                            //}
-                            var serializer = new XmlSerializer(typeof(T));                            
-                            //doc.Descendants("link").ToString();
-                            //var links = doc.Descendants("links").Elements();
-                            //StringReader reader = new StringReader(string.Concat(links.Select(x => x.ToString())));
-                            StringReader reader = new StringReader(responseStream);
-                            results = (T)serializer.Deserialize(reader);
-                            //results = response;
-                            //results = (T)descendants;
-                            //results = (T)doc;
+                            XDocument doc = XDocument.Parse(responseStream);
+                            var descendants = doc.Descendants().Elements();
+                            response.doc = doc;
+                            results = (T)response;
                         }
-                        catch (System.Exception ex2)
+                        catch (System.Exception ex3)
                         {
-                            //
-                            try
-                            {
-                                dynamic response = new ExpandoObject();
-                                var responseStream = responseMsg.Content.ReadAsStringAsync().Result;
-                                XDocument doc = XDocument.Parse(responseStream);
-                                var descendants = doc.Descendants().Elements();
-                                response.doc = doc;
-                                results = (T)response;
-                            }
-                            catch (System.Exception ex3)
-                            {
-                                error = responseMsg.Content.ReadAsStringAsync().Result;
-                            }
+                            error = responseMsg.Content.ReadAsStringAsync().Result;
                         }
-                        
-                    }                    
-                }
-                else
-                {
-                    try
-                    {
-                        error = JsonSerializer.DeserializeAsync<dynamic>(responseMsg.Content.ReadAsStreamAsync().Result, InitialSerializerOptions()).Result;
                     }
-                    catch (System.Exception)
-                    {
-                        error = responseMsg.Content.ReadAsStringAsync().Result;
-                    }                    
+
                 }
-                //_client.Dispose();
+            }
+            else
+            {
+                try
+                {
+                    error = JsonSerializer.DeserializeAsync<dynamic>(responseMsg.Content.ReadAsStreamAsync().Result, InitialSerializerOptions()).Result;
+                }
+                catch (System.Exception)
+                {
+                    error = responseMsg.Content.ReadAsStringAsync().Result;
+                }
+            }
+            //_client.Dispose();
             //}
             return results;
         }

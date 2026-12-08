@@ -158,8 +158,15 @@ namespace TMD.Services.Service
             authorization = GetHeaderAuth(url, "GET");
             //url += "?" + payLoad;
             client = new HttpClientServices<dynamic>(_factory, _settings/*, _logger*/);
-            XElement portfolio = client.Get(_settings.baseURL, url, authorization);
-            return portfolio;
+            try
+            {
+                XElement portfolio = client.Get(_settings.baseURL, url, authorization);
+                return portfolio;
+            }
+            catch (Exception)
+            {
+                return null;
+            }
         }
         public EtradeAccountInfo PortfolioModel()
         {
@@ -186,8 +193,17 @@ namespace TMD.Services.Service
             authorization = GetHeaderAuth(url, "GET");
             //url += "?" + payLoad;
             HttpClientServices<EtradeAccountInfo> client2 = new HttpClientServices<EtradeAccountInfo>(_factory, _settings/*, _logger*/);
-            EtradeAccountInfo portfolio = client2.GetModel(_settings.baseURL, url, authorization);
-            return portfolio;
+            //EtradeAccountInfo portfolio = client2.GetModel(_settings.baseURL, url, authorization);
+            //return portfolio;
+            try
+            {
+                EtradeAccountInfo portfolio = client2.GetModel(_settings.baseURL, url, authorization);
+                return portfolio;
+            }
+            catch (Exception)
+            {
+                return new EtradeAccountInfo();
+            }
         }
         public dynamic Search(string search)
         {

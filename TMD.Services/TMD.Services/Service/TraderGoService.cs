@@ -237,8 +237,8 @@ namespace TMD.Services.Service
             dynamic GainersandLosers = new ExpandoObject();
             GainersandLosers.Gainers = new ExpandoObject();
             GainersandLosers.Losers = new ExpandoObject();
-            dynamic GainersArray = new ExpandoObject();
-            dynamic LosersArray = new ExpandoObject();
+            dynamic? GainersArray = new ExpandoObject();
+            dynamic? LosersArray = new ExpandoObject();
             indicesCalculatorV2 = new IndicesCalculatorV2(_log, _settings, _factory, _contextFactory);
             Dictionary<string, string> headers = new Dictionary<string, string>();
             headers.Add("X-API-KEY", yfapi.yfapiKey.ToString());
@@ -254,6 +254,7 @@ namespace TMD.Services.Service
             {
                 JsonObject[] gains = new JsonObject[1];
                 JsonObject[] losses = new JsonObject[1];
+                if(GainersArray is not null)
                 foreach (var item in GainersArray)
                 {
                     string symbol = item.GetProperty("symbol").ToString();
@@ -268,6 +269,7 @@ namespace TMD.Services.Service
                     Array.Resize(ref gains, gains.Length + 1);
                 }
                 gains = gains.OrderByDescending(g => g?["longCnt"]?.GetValue<int>()).ToArray();
+                if (LosersArray is not null)
                 foreach (var item in LosersArray)
                 {
                     string symbol = item.GetProperty("symbol").ToString();
