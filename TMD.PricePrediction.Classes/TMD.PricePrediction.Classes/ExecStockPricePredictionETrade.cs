@@ -359,8 +359,8 @@ namespace TMD.PricePrediction.Classes
                     UpdateLastPrice(Convert.ToDecimal(results?["lastPrice"]?.ToString()), ref stock);
                 }
                 //if ((currentPrice < pricePurchased) && (currentPrice > lastPrice) && (percentChangeLastPrice > settings?.StopLossPercentLastPriceStock))
-                if (((currentPrice < pricePurchased) && (currentPrice > lastPrice) && (percentChangeLastPrice >= settings?.StopLossPercentLastPriceCrypto))
-                    || ((currentPrice < pricePurchased) && (currentPrice < lastPrice)))
+                if (((currentPrice < pricePurchased) && (currentPrice > lastPrice) && (percentChangePricePurchased > settings?.StopLossPercentPurchasedStock)/*(percentChangeLastPrice >= settings?.StopLossPercentLastPriceStock)*/)
+                    /*|| ((currentPrice < pricePurchased) && (currentPrice < lastPrice))*/)
                 {
                     //sell
                     Helper.Log(_logger, LogLevel.Information, $"stock {stock.Symbol} - ({stock.Name}) has fallen by more then about {Math.Round(percentChangeLastPrice, 5)}% since last Price Change. Buying to Cover.");
@@ -396,8 +396,8 @@ namespace TMD.PricePrediction.Classes
                     Helper.Log(_logger, LogLevel.Information, $"stock {stock.Symbol} - ({stock.Name}) still within about {Math.Round(percentChangeLastPrice, 5)}% tolerance since price purchased. Updating last Price.");
                     UpdateLastPrice(Convert.ToDecimal(results?["lastPrice"]?.ToString()), ref stock);
                 }
-                if (((currentPrice > pricePurchased) && (currentPrice < lastPrice) && (percentChangeLastPrice >= settings?.StopLossPercentLastPriceCrypto))
-                    || ((currentPrice > pricePurchased) && (currentPrice > lastPrice)))
+                if (((currentPrice > pricePurchased) && (currentPrice < lastPrice) && (percentChangePricePurchased > settings?.StopLossPercentPurchasedStock)/*(percentChangeLastPrice >= settings?.StopLossPercentLastPriceCrypto)*/)
+                    /*|| ((currentPrice > pricePurchased) && (currentPrice > lastPrice))*/)
                 {
                     //sell
                     Helper.Log(_logger, LogLevel.Information, $"stock {stock.Symbol} - ({stock.Name}) has fallen by more then about {Math.Round(percentChangeLastPrice, 5)}% since last Price Change. Selling.");

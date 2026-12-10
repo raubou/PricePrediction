@@ -496,8 +496,8 @@ namespace TMD.PricePrediction
                 Helper.Log(_logger, LogLevel.Information, $"crypto {crypto.Coin} - ({crypto.Name}) still within about {Math.Round(percentChangeLastPrice, 5)}% tolerance since price purchased. Updating last Price.");
                 UpdateLastPrice(currentPrice, currentBalance, ref crypto);
             }             
-            if (((currentPrice > pricePurchased) && (currentPrice < lastPrice) && (percentChangeLastPrice >= settings?.StopLossPercentLastPriceCrypto))
-                || ((currentPrice > pricePurchased) && (currentPrice > lastPrice)))
+            if (((currentPrice > pricePurchased) && (currentPrice < lastPrice) && (percentChangePricePurchased > settings?.StopLossPercentPurchasedCrypto)/*(percentChangeLastPrice >= settings?.StopLossPercentLastPriceCrypto)*/)
+                /*|| ((currentPrice > pricePurchased) && (currentPrice > lastPrice))*/)
             {
                 //sell
                 Helper.Log(_logger, LogLevel.Information, $"crypto {crypto.Coin} - ({crypto.Name}) has fallen by more then about {Math.Round(percentChangeLastPrice, 5)}% since last Price Change. Selling.");
