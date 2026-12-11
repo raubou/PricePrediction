@@ -254,38 +254,52 @@ namespace TMD.Services.Service
             {
                 JsonObject[] gains = new JsonObject[1];
                 JsonObject[] losses = new JsonObject[1];
-                if(GainersArray is not null)
-                foreach (var item in GainersArray)
-                {
-                    string symbol = item.GetProperty("symbol").ToString();
-                    var results = item;
-                    gains[gains.Length - 1] = indicesCalculatorV2.CalculateV2(symbol, results);
-                    shortCnt = 0;
-                    longCnt = 0;
-                    //_helper?.CalculatePoints(gains[gains.Length - 1], ref shortCnt, ref longCnt, .25m, true);
-                    _helper?.CalculatePoints(gains[gains.Length - 1], ref shortCnt, ref longCnt);
-                    gains[gains.Length - 1].Add("shortCnt", shortCnt);
-                    gains[gains.Length - 1].Add("longCnt", longCnt);
-                    Array.Resize(ref gains, gains.Length + 1);
-                }
+                if (GainersArray is not null)
+                    foreach (var item in GainersArray)
+                    {
+                        string symbol = item.GetProperty("symbol").ToString();
+                        var results = item;
+                        gains[gains.Length - 1] = indicesCalculatorV2.CalculateV2(symbol, results);
+                        shortCnt = 0;
+                        longCnt = 0;
+                        //_helper?.CalculatePoints(gains[gains.Length - 1], ref shortCnt, ref longCnt, .25m, true);
+                        _helper?.CalculatePoints(gains[gains.Length - 1], ref shortCnt, ref longCnt);
+                        try
+                        {
+                            gains[gains.Length - 1].Add("shortCnt", shortCnt);
+                            gains[gains.Length - 1].Add("longCnt", longCnt);
+                        }
+                        catch (Exception)
+                        {
+                            ;
+                        }
+                        Array.Resize(ref gains, gains.Length + 1);
+                    }
                 gains = gains.OrderByDescending(g => g?["longCnt"]?.GetValue<int>()).ToArray();
                 if (LosersArray is not null)
-                foreach (var item in LosersArray)
-                {
-                    string symbol = item.GetProperty("symbol").ToString();
-                    var results = item;
-                    losses[losses.Length - 1] = indicesCalculatorV2.CalculateV2(symbol, results);
-                    shortCnt = 0;
-                    longCnt = 0;
-                    //_helper?.CalculatePoints(losses[losses.Length - 1], ref shortCnt, ref longCnt, .25m, true);
-                    _helper?.CalculatePoints(losses[losses.Length - 1], ref shortCnt, ref longCnt);
-                    if (losses[losses.Length - 1] != null)
+                    foreach (var item in LosersArray)
                     {
-                        losses[losses.Length - 1].Add("shortCnt", shortCnt);
-                        losses[losses.Length - 1].Add("longCnt", longCnt);
-                        Array.Resize(ref losses, losses.Length + 1);
+                        string symbol = item.GetProperty("symbol").ToString();
+                        var results = item;
+                        losses[losses.Length - 1] = indicesCalculatorV2.CalculateV2(symbol, results);
+                        shortCnt = 0;
+                        longCnt = 0;
+                        //_helper?.CalculatePoints(losses[losses.Length - 1], ref shortCnt, ref longCnt, .25m, true);
+                        _helper?.CalculatePoints(losses[losses.Length - 1], ref shortCnt, ref longCnt);
+                        if (losses[losses.Length - 1] != null)
+                        {
+                            try
+                            {
+                                losses[losses.Length - 1].Add("shortCnt", shortCnt);
+                                losses[losses.Length - 1].Add("longCnt", longCnt);
+                            }
+                            catch (Exception)
+                            {
+                                ;
+                            }
+                            Array.Resize(ref losses, losses.Length + 1);
+                        }
                     }
-                }
                 losses = losses.OrderByDescending(g => g?["longCnt"]?.GetValue<int>()).ToArray();
                 GainersandLosers.Gainers = gains;
                 GainersandLosers.Losers = losses;
