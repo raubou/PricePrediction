@@ -38,72 +38,92 @@ namespace TMD.EquitiesPrediction.StockService
             bool isMarketOpen = false;
             ///Test
             Helper.Log(_logger, LogLevel.Information, "Technical Analysis! Version " + GetAssemblyVersion());
-            while (!stoppingToken.IsCancellationRequested)
+            try
             {
-                decimal totalAvailiableforLongTradeSchwab = 00m;
-                decimal totalAvailiableforLongTradeETrade = 00m;
-                List<BuySellCommodity>? BuySellStockList = new List<BuySellCommodity>();
-                helper = new Helper(_logger, _schwabSettings, _eTradeSettings, _yfapiSettings, _contextFactory, _httpClientFactory);
-                exec1 = new ExecStockPricePredictionSchwab(_logger, _eTradeSettings, _schwabSettings, _httpClientFactory, _contextFactory);
-                exec3 = new ExecStockPricePredictionETrade(_logger, _eTradeSettings, _schwabSettings, _httpClientFactory, _contextFactory);
-                if (_logger.IsEnabled(LogLevel.Information))
+                while (!stoppingToken.IsCancellationRequested)
                 {
-                    _logger.LogInformation("Worker running at: {time}", DateTimeOffset.Now);
+                    decimal totalAvailiableforLongTradeSchwab = 00m;
+                    decimal totalAvailiableforLongTradeETrade = 00m;
+                    List<BuySellCommodity>? BuySellStockList = new List<BuySellCommodity>();
+                    helper = new Helper(_logger, _schwabSettings, _eTradeSettings, _yfapiSettings, _contextFactory, _httpClientFactory);
+                    exec1 = new ExecStockPricePredictionSchwab(_logger, _eTradeSettings, _schwabSettings, _httpClientFactory, _contextFactory);
+                    exec3 = new ExecStockPricePredictionETrade(_logger, _eTradeSettings, _schwabSettings, _httpClientFactory, _contextFactory);
+                    if (_logger.IsEnabled(LogLevel.Information))
+                    {
+                        _logger.LogInformation("Worker running at: {time}", DateTimeOffset.Now);
+                    }
+                    ///Test
+                    //helper.CheckETradeOrderStatus(ref totalAvailiableforLongTradeETrade);
+                    //helper.CheckSchwabOrderStatus(ref totalAvailiableforLongTradeSchwab);
+                    //totalAvailiableforLongTradeSchwab = 50m;
+                    //if (totalAvailiableforLongTradeSchwab > 5 || totalAvailiableforLongTradeETrade > 5)
+                    //    BuySellStockList = helper.GetQuoteList2();
+                    //exec3.Exec(totalAvailiableforLongTradeETrade, stoppingToken, ref BuySellStockList);
+                    //exec1.Exec(totalAvailiableforLongTradeSchwab, stoppingToken, ref BuySellStockList);
+                    //helper.UnloadAgingStocks();                
+                    ///Test
+                    //if (helper.IsMarketOpenAndPeakForTrading())
+                    //{
+                    //    Helper.Log(_logger, LogLevel.Information, "Market Open And Peak For Trading.");                    
+                    //    //helper.CheckSchwabOrderStatus(ref totalAvailiableforLongTradeSchwab);
+                    //    helper.CheckETradeOrderStatus(ref totalAvailiableforLongTradeETrade);
+                    //    helper.UnloadAgingStocks();
+                    //    //totalAvailiableforLongTradeSchwab = 100;
+                    //    //totalAvailiableforLongTradeETrade = 100;
+                    //    //if (totalAvailiableforLongTradeSchwab > 5 || totalAvailiableforLongTradeETrade > 5)
+                    //    //    BuySellStockList = helper.GetQuoteList2();
+                    //    //exec1.Exec(totalAvailiableforLongTradeSchwab, stoppingToken, ref BuySellStockList);
+                    //    //exec3.Exec(totalAvailiableforLongTradeETrade, stoppingToken, ref BuySellStockList);
+                    //}
+                    //else if(helper.IsMarketNearClosing())
+                    //{
+                    //    exec3.Exec(totalAvailiableforLongTradeETrade, stoppingToken, ref BuySellStockList);
+                    //    helper.CheckETradeOrderStatus(ref totalAvailiableforLongTradeETrade);
+                    //    Helper.Log(_logger, LogLevel.Information, "Market is near closing time.");
+                    //    if (totalAvailiableforLongTradeSchwab > 5 || totalAvailiableforLongTradeETrade > 5)
+                    //        BuySellStockList = helper.GetQuoteList2();
+                    //    //exec1.Exec(totalAvailiableforLongTradeSchwab, stoppingToken, ref BuySellStockList);                    
+                    //}
+                    if (helper.IsNotHolidayorWeekend() || isMarketOpen)
+                    {
+                        helper.CheckETradeOrderStatus(ref totalAvailiableforLongTradeETrade);
+                        helper.CheckSchwabOrderStatus(ref totalAvailiableforLongTradeSchwab);
+                        if (totalAvailiableforLongTradeSchwab > 5 || totalAvailiableforLongTradeETrade > 5)
+                            BuySellStockList = helper.GetQuoteList2();
+                        exec3.Exec(totalAvailiableforLongTradeETrade, stoppingToken, ref BuySellStockList);
+                        exec1.Exec(totalAvailiableforLongTradeSchwab, stoppingToken, ref BuySellStockList);
+                    }
+                    else if (helper.IsMarketNearClosing())
+                    {
+                        helper.UnloadAgingStocks();
+                    }
+                    else
+                    {
+                        Helper.Log(_logger, LogLevel.Error, "Time is outside of trading window.");
+                        //goto ExecCrypto;
+                    }
+                    exec1 = null;
+                    exec3 = null;
+                    helper = null;
+                    await Task.Delay(1000, stoppingToken);
                 }
-                ///Test
-                //helper.CheckETradeOrderStatus(ref totalAvailiableforLongTradeETrade);
-                //helper.CheckSchwabOrderStatus(ref totalAvailiableforLongTradeSchwab);
-                //totalAvailiableforLongTradeSchwab = 50m;
-                //if (totalAvailiableforLongTradeSchwab > 5 || totalAvailiableforLongTradeETrade > 5)
-                //    BuySellStockList = helper.GetQuoteList2();
-                //exec3.Exec(totalAvailiableforLongTradeETrade, stoppingToken, ref BuySellStockList);
-                //exec1.Exec(totalAvailiableforLongTradeSchwab, stoppingToken, ref BuySellStockList);
-                //helper.UnloadAgingStocks();                
-                ///Test
-                //if (helper.IsMarketOpenAndPeakForTrading())
+            }
+            catch (Exception ex)
+            {
+                Console.ForegroundColor = ConsoleColor.Red;
+                Console.Error.WriteLine($"\n[ERROR] {ex.GetType().Name}: {ex.Message}");
+                Console.Error.WriteLine(ex.StackTrace);
+                Console.ResetColor();
+
+                Environment.ExitCode = 1;
+            }
+            finally
+            {
+                //Console.WriteLine("\nPress any key to exit...");
+                //if (!Console.IsInputRedirected)
                 //{
-                //    Helper.Log(_logger, LogLevel.Information, "Market Open And Peak For Trading.");                    
-                //    //helper.CheckSchwabOrderStatus(ref totalAvailiableforLongTradeSchwab);
-                //    helper.CheckETradeOrderStatus(ref totalAvailiableforLongTradeETrade);
-                //    helper.UnloadAgingStocks();
-                //    //totalAvailiableforLongTradeSchwab = 100;
-                //    //totalAvailiableforLongTradeETrade = 100;
-                //    //if (totalAvailiableforLongTradeSchwab > 5 || totalAvailiableforLongTradeETrade > 5)
-                //    //    BuySellStockList = helper.GetQuoteList2();
-                //    //exec1.Exec(totalAvailiableforLongTradeSchwab, stoppingToken, ref BuySellStockList);
-                //    //exec3.Exec(totalAvailiableforLongTradeETrade, stoppingToken, ref BuySellStockList);
+                //    Console.ReadKey(intercept: true);
                 //}
-                //else if(helper.IsMarketNearClosing())
-                //{
-                //    exec3.Exec(totalAvailiableforLongTradeETrade, stoppingToken, ref BuySellStockList);
-                //    helper.CheckETradeOrderStatus(ref totalAvailiableforLongTradeETrade);
-                //    Helper.Log(_logger, LogLevel.Information, "Market is near closing time.");
-                //    if (totalAvailiableforLongTradeSchwab > 5 || totalAvailiableforLongTradeETrade > 5)
-                //        BuySellStockList = helper.GetQuoteList2();
-                //    //exec1.Exec(totalAvailiableforLongTradeSchwab, stoppingToken, ref BuySellStockList);                    
-                //}
-                if (helper.IsNotHolidayorWeekend() || isMarketOpen)
-                {
-                    helper.CheckETradeOrderStatus(ref totalAvailiableforLongTradeETrade);
-                    helper.CheckSchwabOrderStatus(ref totalAvailiableforLongTradeSchwab);
-                    if (totalAvailiableforLongTradeSchwab > 5 || totalAvailiableforLongTradeETrade > 5)
-                        BuySellStockList = helper.GetQuoteList2();
-                    exec3.Exec(totalAvailiableforLongTradeETrade, stoppingToken, ref BuySellStockList);
-                    exec1.Exec(totalAvailiableforLongTradeSchwab, stoppingToken, ref BuySellStockList);
-                }
-                else if (helper.IsMarketNearClosing())
-                {
-                    helper.UnloadAgingStocks();
-                }
-                else
-                {
-                    Helper.Log(_logger, LogLevel.Error, "Time is outside of trading window.");
-                    //goto ExecCrypto;
-                }
-                exec1 = null;
-                exec3 = null;
-                helper = null;
-                await Task.Delay(1000, stoppingToken);
             }
         }
         private string GetAssemblyVersion()
