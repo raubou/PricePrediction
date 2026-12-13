@@ -236,13 +236,13 @@ namespace TMD.PricePrediction.Classes
                         continue;
                     }
                     //skip crypto under $1
-                    //decimal? lowestPrice = .2m;
-                    //if (Convert.ToDecimal(product.Price) <= lowestPrice)
-                    //{
-                    //    _helper.Log(_logger, LogLevel.Warning, $"Price of {crypto.Coin} - ({crypto.Name}) ${product.Price} too low below ${lowestPrice}, skipping");
-                    //    rejectPriceCount++;
-                    //    continue;
-                    //}
+                    decimal? lowestPrice = 1m;
+                    if (Convert.ToDecimal(product.Price) <= lowestPrice)
+                    {
+                        Helper.Log(_logger, LogLevel.Warning, $"Price of {crypto["Symbol"].ToString()} - ({crypto["Name"].ToString()}) ${product.Price} too low below ${lowestPrice}, skipping");
+                        //    rejectPriceCount++;
+                        continue;
+                    }
                     ////Helper.Log(_logger, LogLevel.Information, $"Checking {crypto + "-USD"} - ({TMDInvestments.Models.Enum.EnumExtensions.GetDescription(cryptoEnum)})");
                     Helper.Log(_logger, LogLevel.Information, $"Checking {crypto["Symbol"].ToString()} - ({crypto["Name"].ToString()})");
 

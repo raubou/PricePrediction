@@ -416,11 +416,19 @@ namespace TMD.PricePrediction.Classes
                                 Debug.WriteLine($"Calculating points for {coin}");
                                 //_helper?.CalculatePoints(quote, ref shortCnt, ref longCnt, .08m, true);
                                 _helper?.CalculatePoints(quote, ref shortCnt, ref longCnt);
-                                double.TryParse(quote?["lastopChange"]?.ToString(), System.Globalization.CultureInfo.InvariantCulture, out double lastopChange);
-                                double.TryParse(quote?["lastopChangePercent"]?.ToString(), System.Globalization.CultureInfo.InvariantCulture, out double lastopChangePercent);
-                                double.TryParse(quote?["PercentHigher"]?.ToString(), System.Globalization.CultureInfo.InvariantCulture, out double percentHigher);
-                                double.TryParse(quote?["PercentLower"]?.ToString(), System.Globalization.CultureInfo.InvariantCulture, out double percentLower);
-                            //_helper?.CalculatePoints(quote, ref longCnt, ref shortCnt, .75m, true);
+                                try
+                                {
+                                    double.TryParse(quote?["lastopChange"]?.ToString(), System.Globalization.CultureInfo.InvariantCulture, out double lastopChange);
+                                    double.TryParse(quote?["lastopChangePercent"]?.ToString(), System.Globalization.CultureInfo.InvariantCulture, out double lastopChangePercent);
+                                    double.TryParse(quote?["PercentHigher"]?.ToString(), System.Globalization.CultureInfo.InvariantCulture, out double percentHigher);
+                                    double.TryParse(quote?["PercentLower"]?.ToString(), System.Globalization.CultureInfo.InvariantCulture, out double percentLower);
+                                }
+                                catch (Exception ex)
+                                {
+                                    Helper.Log(_logger, LogLevel.Warning, $"Error occurred while parsing quote data for {coin}: {ex?.Source} {ex?.StackTrace} {ex?.InnerException?.Message} {ex?.Message}");
+                                }
+
+                                //_helper?.CalculatePoints(quote, ref longCnt, ref shortCnt, .75m, true);
 
                                 Helper.Log(_logger, LogLevel.Information, $"Score for {coin} (Short: {shortCnt}, Long: {longCnt})");
                                 Debug.WriteLine($"Score for {coin} (Short: {shortCnt}, Long: {longCnt})");
