@@ -741,7 +741,7 @@ namespace TMD.PricePrediction
             //if (Convert.ToInt32(results["shortCnt"].ToString()) >= 6) {
             //    buySellStockList.Add(new BuySellCommodity(Convert.ToInt32(results["shortCnt"].ToString()), TradeDirection.SELL_SHORT, results));
             //}
-            else if (Convert.ToInt32(results?["longCnt"].ToString()) >= 6)
+            else if (Convert.ToInt32(results?["longCnt"].ToString()) >= rulesEngine.StockLongCount)
             {
                 buySellStockList.Add(new BuySellCommodity(Convert.ToInt32(results?["longCnt"].ToString()), TradeDirection.BUY, results));
             }
@@ -827,13 +827,10 @@ namespace TMD.PricePrediction
                 if (decimal.Parse(results["lastPrice"].ToString()) > decimal.Parse(results["VWAP"].ToString()))
                 {
                     { longCnt = longCnt + 2; }
-                    //if (decimal.Parse(results["LastPriceToVWAPDiff"].ToString(), System.Globalization.NumberStyles.Float) < .05m)
-                    //{ longCnt = longCnt + 2; }
-                    //else
-                    //{ shortCnt = shortCnt + 2; }
+
                 }
 
-                if (decimal.Parse(results["lastPrice"].ToString()) <= decimal.Parse(results["VWAP"].ToString()))
+                if (decimal.Parse(results["lastPrice"].ToString()) < decimal.Parse(results["VWAP"].ToString()))
                 { shortCnt = shortCnt + 2; }
             }
             catch (Exception ex)
@@ -842,11 +839,7 @@ namespace TMD.PricePrediction
             }
             try
             {
-                //if (decimal.Parse(results["lastPrice"].ToString()) > decimal.Parse(results["EMA9"].ToString()))
-                //    if (decimal.Parse(results["lastPriceToEMA9Diff"].ToString(), System.Globalization.NumberStyles.Float) < .05m)
-                //    { longCnt = longCnt + 2; }
-                //    else
-                //    { shortCnt = shortCnt + 2; }
+                if (decimal.Parse(results["lastPrice"].ToString()) > decimal.Parse(results["EMA9"].ToString()))
                 { longCnt = longCnt + 2; }
 
                 if (decimal.Parse(results["lastPrice"].ToString()) < decimal.Parse(results["EMA9"].ToString()))
@@ -858,18 +851,7 @@ namespace TMD.PricePrediction
             }
             try
             {
-                //if (Convert.ToDecimal(results["RSI"].ToString()) > 70)
-                //{
-                //    if (decimal.Parse(results["LastPriceToVWAPDiff"].ToString(), System.Globalization.NumberStyles.Float) < .05m)
-                //    { longCnt = longCnt + 2; }
-                //    else
-                //    { shortCnt = shortCnt + 2; }
-                //}
-                //if (/*Convert.ToDecimal(results["RSI"].ToString()) >= 70*/Convert.ToDecimal(results["RSI"].ToString()) <= 70 && 
-                //    Convert.ToDecimal(results["RSI"].ToString()) >= 50) 
-                //{
-                //    shortCnt = shortCnt + 2;
-                //}
+
                 if (Convert.ToDecimal(results["RSI"].ToString()) <= 30 && Convert.ToDecimal(results["RSI"].ToString()) > 0) //over sold
                 {
                     //longCnt = longCnt + 2;
@@ -880,6 +862,30 @@ namespace TMD.PricePrediction
                     //shortCnt = shortCnt + 2;
                     longCnt = longCnt + 2;
                 }
+            }
+            catch (Exception ex)
+            {
+
+            }
+            try
+            {
+                if (Convert.ToDecimal(results["lastPrice"].ToString()) > Convert.ToDecimal(results["SecondtoLast"].ToString()))
+                {
+                    longCnt = longCnt + 1;
+                }
+                if (Convert.ToDecimal(results["SecondtoLast"].ToString()) > Convert.ToDecimal(results["ThirdtoLast"].ToString()))
+                {
+                    longCnt = longCnt + 1;
+                }
+                if (Convert.ToDecimal(results["lastPrice"].ToString()) < Convert.ToDecimal(results["SecondtoLast"].ToString()))
+                {
+                    shortCnt = shortCnt + 1;
+                }
+                if (Convert.ToDecimal(results["SecondtoLast"].ToString()) < Convert.ToDecimal(results["ThirdtoLast"].ToString()))
+                {
+                    shortCnt = shortCnt + 1;
+                }
+
             }
             catch (Exception ex)
             {

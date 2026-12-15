@@ -1,7 +1,7 @@
 ﻿using GraphQL;
 using GraphQL.Client.Http;
 using GraphQL.Client.Serializer.Newtonsoft;
-using log4net;
+//using log4net;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using NewsAggregator.models.returnModel;
@@ -244,7 +244,7 @@ namespace TMD.Services
         //    return results;
         //}
 
-        private RssModel LoadProduct(dynamic results, ILog _log)
+        private RssModel LoadProduct(dynamic results, ILogger _log)
         {
             RssModel rss = new RssModel();
             rss.source = 99;
@@ -261,12 +261,12 @@ namespace TMD.Services
             if (rss.items.Count() <= 0)
             {
                 //Console.WriteLine("Not items added");
-                _log.Info("Not items added");
+                _log.LogInformation("Not items added");
             }                
             else
             {
                 //Console.WriteLine("Total Items, for " + rss.title + " " + rss.items.Count());
-                _log.Info("Total Items, for " + rss.title + " " + rss.items.Count());
+                _log.LogInformation("Total Items, for " + rss.title + " " + rss.items.Count());
             }                
             return rss;
         }

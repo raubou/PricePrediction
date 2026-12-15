@@ -1,12 +1,8 @@
-using GraphQLParser;
-using log4net.Repository.Hierarchy;
+//using log4net.Repository.Hierarchy;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Internal;
 using Microsoft.Extensions.Options;
-using Newtonsoft.Json.Linq;
 using TMD.PricePrediction;
 using TMD.PricePrediction.Classes;
-using TMD.Services.Service;
 using TMDInvestments.Context;
 using TMDInvestments.Models;
 

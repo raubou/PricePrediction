@@ -1,6 +1,6 @@
 ﻿using Coinbase.AdvancedTrade.Models;
 using Coinbase.AdvancedTrade.Models.Public;
-using log4net.Repository.Hierarchy;
+//using log4net.Repository.Hierarchy;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;

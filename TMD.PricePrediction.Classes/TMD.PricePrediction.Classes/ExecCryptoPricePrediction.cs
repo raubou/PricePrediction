@@ -141,7 +141,7 @@ namespace TMD.PricePrediction.Classes
             }
 
             //var totalAvailiableforLongTrade = Math.Round(cash, 2);
-            //totalAvailiableforLongTrade = 180m;
+            totalAvailiableforLongTrade = 180m;
 
             Helper.Log(_logger, LogLevel.Information, $"Cash Balance ${cash}. Crypto Balance ${cryptoBalance}. Total Availiable ${totalAvailiableforLongTrade}");
 

@@ -130,8 +130,8 @@ namespace PricePredictionTest
         public void TestCoinBaseQuote()
         {
             int? longCnt = 0; int? shortCnt = 0;
-            var results = services.GetQuoteAsync("DOGE-USD").Result;
-            var emaToVwapDiff = helper.CalculatePoints(results, ref shortCnt, ref longCnt, .03m, true);
+            var results = services.GetQuoteAsync("BTC-USD").Result;
+            helper.CalculatePoints(results, ref shortCnt, ref longCnt);
             Assert.IsNotNull(results);
         }
         [TestMethod]

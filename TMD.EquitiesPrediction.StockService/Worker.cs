@@ -1,4 +1,4 @@
-using log4net.Repository.Hierarchy;
+//using log4net.Repository.Hierarchy;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Internal;
 using Microsoft.Extensions.Options;
@@ -57,8 +57,8 @@ namespace TMD.EquitiesPrediction.StockService
                     //helper.CheckSchwabOrderStatus(ref totalAvailiableforLongTradeSchwab);
                     //totalAvailiableforLongTradeSchwab = 50m;
                     //if (totalAvailiableforLongTradeSchwab > 5 || totalAvailiableforLongTradeETrade > 5)
-                    //    BuySellStockList = helper.GetQuoteList2();
-                    //exec3.Exec(totalAvailiableforLongTradeETrade, stoppingToken, ref BuySellStockList);
+                        BuySellStockList = helper.GetQuoteList2();
+                    exec3.Exec(totalAvailiableforLongTradeETrade, stoppingToken, ref BuySellStockList);
                     //exec1.Exec(totalAvailiableforLongTradeSchwab, stoppingToken, ref BuySellStockList);
                     //helper.UnloadAgingStocks();                
                     ///Test

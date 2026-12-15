@@ -293,16 +293,18 @@ namespace TMD.Services.Service
             //    intCnt++;
             //}
             //var wma = candle90.OrderBy(x => x.datetime).Zip(wmaWeight, (c, d) => c.close * d).ToList();
-            
+
 
             //VWAP calculation
-            CandleItems candle = null;
+            //CandleItems candle = null;
+            var candleFirst = candle90.FirstOrDefault();
+            var candleLast = candle90.LastOrDefault();
             float? vwap = 0f;
             
             try
             {
-                candle = candle90?.LastOrDefault();
-                vwap = (((candle?.close + candle?.high + candle?.low) / 3) * candle?.volume) / candle?.volume;
+                //candle = candle90?.LastOrDefault();
+                vwap = (((candleLast?.close + candleLast?.high + candleLast?.low) / 3) * candleLast?.volume) / candleLast?.volume;
                 if (vwap is null)
                     vwap = 0f;
             }
@@ -366,8 +368,7 @@ namespace TMD.Services.Service
             DateTime? middleDate = null;
             DateTime? lastDate = null;
 
-            var candleFirst = candle90.FirstOrDefault();
-            var candleLast = candle90.LastOrDefault();
+
             int middleIndex = candle90.Count / 2;
             CandleItems? candleMiddle = null;
 
@@ -518,6 +519,9 @@ namespace TMD.Services.Service
             output.Add("lastClose", candleLast?.close ?? 0f);
             output.Add("PercentHigher", percentHigher);
             output.Add("PercentLower", percentLower);
+            output.Add("SecondtoLast", candle90[^1].open);
+            output.Add("ThirdtoLast", candle90[^2].open);
+            output.Add("FourthtoLast", candle90[^3].open);
             return output;
         }
 
@@ -792,8 +796,9 @@ namespace TMD.Services.Service
             output.Add("lastClose", candle?.Close ?? 0f);
             output.Add("PercentHigher", percentHigher);
             output.Add("PercentLower", percentLower);
-            //output.Add("shortCnt", shortCnt);
-            //output.Add("longCnt", longCnt);
+            output.Add("SecondtoLast", candle90[^1].Open);
+            output.Add("ThirdtoLast", candle90[^2].Open);
+            output.Add("FourthtoLast", candle90[^3].Open);
             return output;
         }
 
