@@ -170,7 +170,7 @@ namespace TMDInvestments.Services
                     _token = _ctx.Token.Where(x => x.TokenType == TokenType.SchwabToken).FirstOrDefault();
                     goto Retry;
                 }
-                //cnt = 0;
+                int moverCnt = 0;
                 int movers = result.GetProperty("screeners").GetArrayLength() + results.Length;
                 System.Array.Resize(ref results, movers);   
                 foreach (var mover in result.GetProperty("screeners").EnumerateArray())
@@ -179,9 +179,9 @@ namespace TMDInvestments.Services
                     //{
                     //    var TEST = 1;
                     //}
-                    results[cnt] = new JsonObject();
-                    results[cnt] = await GetQuoteAsync(mover.GetProperty("symbol").ToString(), true, false);
-                    cnt++;
+                    results[moverCnt] = new JsonObject();
+                    results[moverCnt] = await GetQuoteAsync(mover.GetProperty("symbol").ToString(), true, false);
+                    moverCnt++;
                 }
                 
             }

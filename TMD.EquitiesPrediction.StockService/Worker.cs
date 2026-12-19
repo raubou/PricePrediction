@@ -57,8 +57,8 @@ namespace TMD.EquitiesPrediction.StockService
                     //helper.CheckSchwabOrderStatus(ref totalAvailiableforLongTradeSchwab);
                     //totalAvailiableforLongTradeSchwab = 50m;
                     //if (totalAvailiableforLongTradeSchwab > 5 || totalAvailiableforLongTradeETrade > 5)
-                        BuySellStockList = helper.GetQuoteList2();
-                    exec3.Exec(totalAvailiableforLongTradeETrade, stoppingToken, ref BuySellStockList);
+                    //BuySellStockList = helper.GetQuoteList2();
+                    //exec3.Exec(totalAvailiableforLongTradeETrade, stoppingToken, ref BuySellStockList);
                     //exec1.Exec(totalAvailiableforLongTradeSchwab, stoppingToken, ref BuySellStockList);
                     //helper.UnloadAgingStocks();                
                     ///Test
@@ -93,7 +93,7 @@ namespace TMD.EquitiesPrediction.StockService
                         exec3.Exec(totalAvailiableforLongTradeETrade, stoppingToken, ref BuySellStockList);
                         exec1.Exec(totalAvailiableforLongTradeSchwab, stoppingToken, ref BuySellStockList);
                     }
-                    else if (helper.IsMarketNearClosing())
+                    /*else*/ if (helper.IsMarketNearClosing())
                     {
                         helper.UnloadAgingStocks();
                     }
@@ -111,7 +111,7 @@ namespace TMD.EquitiesPrediction.StockService
             catch (Exception ex)
             {
                 Console.ForegroundColor = ConsoleColor.Red;
-                Console.Error.WriteLine($"\n[ERROR] {ex.GetType().Name}: {ex.Message}");
+                Console.Error.WriteLine($"\n[ERROR] {ex.GetType().Name}: {ex.StackTrace}: {ex.Message}");
                 Console.Error.WriteLine(ex.StackTrace);
                 Console.ResetColor();
 

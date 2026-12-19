@@ -1205,9 +1205,12 @@ namespace TMD.PricePrediction
             bool isClose = false;
             if (IsNotHolidayorWeekend())
             {
+                //TimeSpan startTime = new TimeSpan(15, 30, 0);
+                //TimeSpan endTime = new TimeSpan(16, 00, 0);
                 TimeSpan startTime = new TimeSpan(15, 30, 0);
-                TimeSpan endTime = new TimeSpan(16, 0, 0);
-                if (runTime.TimeOfDay < startTime || runTime.TimeOfDay > endTime)
+                TimeSpan endTime = new TimeSpan(16, 00, 0);
+                //if (runTime.TimeOfDay < startTime || runTime.TimeOfDay > endTime)
+                if (runTime.TimeOfDay >= startTime && runTime.TimeOfDay <= endTime)
                     isClose = true;
             }
             return isClose;
@@ -1721,6 +1724,7 @@ namespace TMD.PricePrediction
                 {
                     stockTracker = stockTrackerList?.FirstOrDefault();
                     var removeList = stockTrackerList?.Where(x => x.Id != stockTracker.Id).ToList();
+                    //remove duplicates from the list
                     foreach (var rem in removeList)
                     {
                             lock (_transactLock)
@@ -1741,7 +1745,7 @@ namespace TMD.PricePrediction
                 }
                 else
                 {
-                    stockTracker = stockTrackerList.FirstOrDefault();
+                    stockTracker = stockTrackerList?.FirstOrDefault();
                 }
 
                 if (stockTracker == null)
@@ -1801,7 +1805,9 @@ namespace TMD.PricePrediction
                 }
                 var sp = stockTracker;
                 price = Convert.ToDecimal(position?.Element("pricePaid")?.Value);
-                qty = (int)Convert.ToInt32(position?.Element("quantity").Value);
+                qty = Convert.ToInt32(position?.Element("quantity").Value);
+                // tradeTimeUnix = Convert.ToInt64(position?.Element("Quick")?.Element("lastTradeTime")?.Value);
+                //DateTime localDateTime = DateTimeOffset.FromUnixTimeSeconds(tradeTimeUnix).LocalDateTime;
                 direction = (qty > 0) ? TradeDirection.BUY : TradeDirection.SELL_SHORT;
                 try
                 {
@@ -1820,6 +1826,7 @@ namespace TMD.PricePrediction
                     sp.TradePlatform = (int)Platform.ETrade;
                     sp.PricePurchased = price;
                     sp.Quantity = qty;
+                    //sp.DatePurchased = localDateTime;
                     sp.DateUpdated = easternTime;
                         lock (_transactLock)
                         {
@@ -1902,7 +1909,7 @@ namespace TMD.PricePrediction
         public void UnloadAgingStocks()
         {
             var agingStock = _ctx?.StockTracker2?.ToList()?.Where(x => x.PriceSold == null && x.DateSold == null && x.Status == "FILLED"
-            && Math.Abs((x.DateCreated - easternTime).Value.TotalDays) > 7).ToList();
+            && Math.Abs((x.DatePurchased - easternTime).Value.TotalDays) > 7).ToList();
             foreach (var stock in agingStock)
             {
                 var results = schwabServices.GetQuoteAsync(stock.Symbol).Result;

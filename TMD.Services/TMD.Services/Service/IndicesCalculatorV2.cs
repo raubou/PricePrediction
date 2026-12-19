@@ -519,9 +519,16 @@ namespace TMD.Services.Service
             output.Add("lastClose", candleLast?.close ?? 0f);
             output.Add("PercentHigher", percentHigher);
             output.Add("PercentLower", percentLower);
-            output.Add("SecondtoLast", candle90[^1].open);
-            output.Add("ThirdtoLast", candle90[^2].open);
-            output.Add("FourthtoLast", candle90[^3].open);
+            try
+            {
+                output.Add("SecondtoLast", candle90?[^1]?.open);
+                output.Add("ThirdtoLast", candle90?[^2]?.open);
+                output.Add("FourthtoLast", candle90?[^3]?.open);
+            }
+            catch (Exception)
+            {
+
+            }
             return output;
         }
 
@@ -796,9 +803,16 @@ namespace TMD.Services.Service
             output.Add("lastClose", candle?.Close ?? 0f);
             output.Add("PercentHigher", percentHigher);
             output.Add("PercentLower", percentLower);
-            output.Add("SecondtoLast", candle90[^1].Open);
-            output.Add("ThirdtoLast", candle90[^2].Open);
-            output.Add("FourthtoLast", candle90[^3].Open);
+            try
+            {
+                output.Add("SecondtoLast", candle90?[^1]?.Open);
+                output.Add("ThirdtoLast", candle90?[^2]?.Open);
+                output.Add("FourthtoLast", candle90?[^3]?.Open);
+            }
+            catch (Exception)
+            {
+
+            }
             return output;
         }
 
