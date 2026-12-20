@@ -66,7 +66,7 @@ namespace TMD.EquitiesPrediction.StockService
                     //{
                     //    Helper.Log(_logger, LogLevel.Information, "Market Open And Peak For Trading.");                    
                     //    //helper.CheckSchwabOrderStatus(ref totalAvailiableforLongTradeSchwab);
-                        helper.CheckETradeOrderStatus(ref totalAvailiableforLongTradeETrade);
+                        //helper.CheckETradeOrderStatus(ref totalAvailiableforLongTradeETrade);
                     //    helper.UnloadAgingStocks();
                     //    //totalAvailiableforLongTradeSchwab = 100;
                     //    //totalAvailiableforLongTradeETrade = 100;
