@@ -135,8 +135,11 @@ namespace TMD.PricePrediction.Classes
 
             if(portfolios != null && portfolios.Count() > 0)
             {
-                cash = portfolios.Sum(x => Convert.ToDecimal(x.Portfolio_balances.total_cash_equivalent_balance.value));
-                cryptoBalance = portfolios.Sum(x => Convert.ToDecimal(x.Portfolio_balances.total_crypto_balance.value));
+                //cash = portfolios.Sum(x => Convert.ToDecimal(x.Portfolio_balances.total_cash_equivalent_balance.value));
+                //cryptoBalance = portfolios.Sum(x => Convert.ToDecimal(x.Portfolio_balances.total_crypto_balance.value));
+                cash = Convert.ToDecimal(portfolios.FirstOrDefault()?.Portfolio_balances.total_cash_equivalent_balance.value);
+                cryptoBalance = Convert.ToDecimal(portfolios.FirstOrDefault()?.Portfolio_balances.total_crypto_balance.value);
+                //cryptoBalance = portfolios.Sum(x => Convert.ToDecimal(x.Portfolio_balances.total_crypto_balance.value));
                 totalAvailiableforLongTrade = Math.Truncate((cash * .99m)); //1% fee set aside
             }
 

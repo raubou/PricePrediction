@@ -1,22 +1,14 @@
 ﻿// See https://aka.ms/new-console-template for more information
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Internal;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Http;
 using Microsoft.Extensions.Logging;
-using Microsoft.ML.Runtime;
-using NewsAggregator.models.returnModel;
-using System.Configuration;
 using TMD.PricePrediction;
 using TMD.PricePrediction.Classes;
-using TMD.Services.Service;
 using TMDInvestments.Context;
 using TMDInvestments.Models;
-using static Tensorboard.ApiDef.Types;
-
 
 namespace TMD.EquitiesPrediction;
 class PricePrediction //: BackgroundService

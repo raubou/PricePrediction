@@ -752,10 +752,10 @@ namespace TMD.PricePrediction
             Type type = index.GetType();
             if (index is JsonObject)
             {
-                if (((JsonObject)index).TryGetPropertyValue("errors", out JsonNode errors))
+                if (((JsonObject)index).TryGetPropertyValue("errors", out JsonNode? errors))
                 {
                     //failed to get quote.
-                    Log(_logger, LogLevel.Error, $"Failed to get quote for {type.Name} {errors.ToString()}");
+                    Log(_logger, LogLevel.Error, $"Failed to get quote for {type.Name} {errors?.ToString()}");
                     areValid = false;
                 }
             }

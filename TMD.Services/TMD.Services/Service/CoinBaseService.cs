@@ -10,6 +10,8 @@ using TMDInvestments.Models;
 using TMD.PricePrediction;
 using TMDInvestments.Context;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
+using MongoDB.Driver.Core.Connections;
 
 
 namespace TMD.Services
@@ -177,57 +179,69 @@ namespace TMD.Services
 
             int? shortCnt = 0;
             int? longCnt = 0;
-            var cryptoListCount = _ctx.CryptoList.Count() / 50;
+            var cryptoListCount = _ctx.CryptoList.Count();// / 50;
             var cryptoList = _ctx.CryptoList.AsQueryable();
             List<JsonObject>? movers = new List<JsonObject>();
             Task[] taskList = new Task[cryptoListCount];
             JsonObject? mover = null;
-
-            for (int i = 0; i < cryptoListCount; i++) {
-                var cryptoListSubset = cryptoList.Skip(i * 50).Take(50).ToList();
-                taskList[i] = Task.Run(() =>
-                {
-                    foreach (var crypto in cryptoListSubset)
+            int i = 0;
+            //for (int i = 0; i < cryptoListCount; i++) {
+            //var cryptoListSubset = cryptoList.Skip(i * 50).Take(50).ToList();
+            foreach (var crypto in cryptoList)
+            {
+                //taskList[i] = Task.Run(() =>
+                //{
+                    //foreach (var crypto in cryptoListSubset)
+                
+                    //{
+                    try
                     {
+                        lock (_transactLock)
+                        {
+                            mover = GetQuoteAsync(crypto.Coin).Result;
+                            System.Threading.Thread.Sleep(300);
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        System.Threading.Thread.Sleep(300);
+                        continue;
+                        goto Hello;
+                    }
+                        if (mover == null) { continue; goto Hello ; }
+                        //lock (_transactLock)
+                        //{
+                        shortCnt = 0;
+                        longCnt = 0;
+                        //_helper?.CalculatePoints(mover, ref shortCnt, ref longCnt, .08m, true);
+
+                        _helper?.CalculatePoints(mover, ref shortCnt, ref longCnt);
                         try
                         {
-                            lock (_transactLock)
-                            {
-                                mover = GetQuoteAsync(crypto.Coin).Result;
-                                System.Threading.Thread.Sleep(300);
-                            }
+                            mover.Add("shortCnt", shortCnt);
+                            mover.Add("longCnt", longCnt);
+                            movers.Add(mover);
                         }
                         catch (Exception ex)
                         {
                             System.Threading.Thread.Sleep(300);
                             continue;
+                            goto Hello ;
                         }
-                        if (mover == null) { continue; }
-                        //lock (_transactLock)
-                        //{
-                            shortCnt = 0;
-                            longCnt = 0;
-                            //_helper?.CalculatePoints(mover, ref shortCnt, ref longCnt, .08m, true);
 
-                            _helper?.CalculatePoints(mover, ref shortCnt, ref longCnt);
-                            try
-                            {
-                                mover.Add("shortCnt", shortCnt);
-                                mover.Add("longCnt", longCnt);
-                                movers.Add(mover);
-                            }
-                            catch (Exception ex)
-                            {
-                                System.Threading.Thread.Sleep(300);
-                                continue;
-                            }
+                        System.Threading.Thread.Sleep(300);
+                    //}
+                    //}
+                    i++;
+                Hello:
+                    Console.WriteLine($"Task {crypto.Coin} skipping.");
+                //});
+                
 
-                            System.Threading.Thread.Sleep(300);
-                        //}
-                    }
-                });
-            } 
-            Task.WaitAll(taskList);
+                //skip:
+            }
+            //} 
+            //Task.WaitAll(taskList);
             //foreach (var crypto in cryptoList)
             //{
             //    try
