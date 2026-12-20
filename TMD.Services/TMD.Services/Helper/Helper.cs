@@ -1807,7 +1807,8 @@ namespace TMD.PricePrediction
                 price = Convert.ToDecimal(position?.Element("pricePaid")?.Value);
                 qty = Convert.ToInt32(position?.Element("quantity").Value);
                 // tradeTimeUnix = Convert.ToInt64(position?.Element("Quick")?.Element("lastTradeTime")?.Value);
-                //DateTime localDateTime = DateTimeOffset.FromUnixTimeSeconds(tradeTimeUnix).LocalDateTime;
+                long tradeTimeUnix = Convert.ToInt64(position?.Element("dateAcquired")?.Value);
+                DateTime localDateTime = DateTimeOffset.FromUnixTimeMilliseconds(tradeTimeUnix).LocalDateTime;
                 direction = (qty > 0) ? TradeDirection.BUY : TradeDirection.SELL_SHORT;
                 try
                 {
@@ -1826,7 +1827,7 @@ namespace TMD.PricePrediction
                     sp.TradePlatform = (int)Platform.ETrade;
                     sp.PricePurchased = price;
                     sp.Quantity = qty;
-                    //sp.DatePurchased = localDateTime;
+                    sp.DatePurchased = localDateTime;
                     sp.DateUpdated = easternTime;
                         lock (_transactLock)
                         {
