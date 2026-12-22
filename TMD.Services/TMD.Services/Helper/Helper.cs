@@ -17,6 +17,7 @@ using TMD.Services.Service;
 using TMDInvestment.Models;
 using TMDInvestments.Context;
 using TMDInvestments.Models;
+using TMDInvestments.Models.Models.FInhub;
 using TMDInvestments.Services;
 using static MongoDB.Driver.WriteConcern;
 
@@ -768,6 +769,12 @@ namespace TMD.PricePrediction
                     areValid = false;
                 }
             }
+            string? desc = index?["Name"]?.ToString();
+            if(string.IsNullOrEmpty(desc))
+            {
+                Log(_logger, LogLevel.Error, $"Failed to get quote for {type.Name} - Name is null or empty");
+                areValid = false;
+            }
             return areValid;
         }
         public decimal CalculatePoints(JsonObject? results, ref int? shortCnt, ref int? longCnt, decimal? emaToVwapDiff, bool useRSI) {
@@ -852,15 +859,23 @@ namespace TMD.PricePrediction
             try
             {
 
-                if (Convert.ToDecimal(results["RSI"].ToString()) <= 30 && Convert.ToDecimal(results["RSI"].ToString()) > 0) //over sold
+                //if (Convert.ToDecimal(results["RSI"].ToString()) <= 30 && Convert.ToDecimal(results["RSI"].ToString()) > 0) //over sold
+                //{
+                //    //longCnt = longCnt + 2;
+                //    shortCnt = shortCnt + 2;
+                //}
+                //if (Convert.ToDecimal(results["RSI"].ToString()) >= 70) //over bought
+                //{
+                //    //shortCnt = shortCnt + 2;
+                //    longCnt = longCnt + 2;
+                //}
+                if (Convert.ToDecimal(results["RSI"].ToString()) >= 50 && Convert.ToDecimal(results["RSI"].ToString()) <= 70) //over bought
                 {
-                    //longCnt = longCnt + 2;
-                    shortCnt = shortCnt + 2;
+                    longCnt = longCnt + 2;
                 }
                 if (Convert.ToDecimal(results["RSI"].ToString()) >= 70) //over bought
                 {
-                    //shortCnt = shortCnt + 2;
-                    longCnt = longCnt + 2;
+                    shortCnt = shortCnt + 2;                   
                 }
             }
             catch (Exception ex)
@@ -1364,7 +1379,6 @@ namespace TMD.PricePrediction
         public void CheckSchwabOrderStatus(ref decimal totalAvailiableforLongTrade)
         {
             Log(_logger, LogLevel.Information, $"Check Schwab Order Status");
-            //decimal totalAvailiableforLongTrade = 0m;
             StockTracker2? stockTracker = null;
             int qty = 0;
             decimal price = 0m;
@@ -1373,7 +1387,11 @@ namespace TMD.PricePrediction
             string sym = string.Empty;
             string desc = string.Empty;
             int authRetry = 0;
-            //accountAuthRetry:
+            JsonElement? orders = null;
+            JsonElement? order = null;
+            DateTime toDate = new DateTime(easternTime.Year, easternTime.Month, easternTime.Day, 0, 0, 0);
+            DateTime fromDate = toDate.AddDays(-14);
+
             //Get Account Info
             JsonElement account = new JsonElement();
             schwabServices?.GetAccountInfo(ref account);
@@ -1421,25 +1439,27 @@ namespace TMD.PricePrediction
                     {
                         continue;
                     }
+                    orders = schwabServices?.GetOrdersAsync(fromDate.ToString("yyyy-MM-dd'T'HH:mm:ss.fffZ"), toDate.ToString("yyyy-MM-dd'T'HH:mm:ss.fffZ")).Result;
+                    order = orders?.EnumerateArray().Where(x => x.GetProperty("orderLegCollection").EnumerateArray().FirstOrDefault().GetProperty("instrument").GetProperty("symbol").ToString() == sym).OrderByDescending(x => x.GetProperty("orderActivityCollection").EnumerateArray().FirstOrDefault().GetProperty("executionLegs")).FirstOrDefault();
                 }
                 catch (Exception ex)
                 {
                     Log(_logger, LogLevel.Information, $"Error for quote on {sym} - {ex.Message}");
                     continue;
                 }
-                try
-                {
-                    desc = quote?["Name"]?.ToString();
-                    if (desc == null)
-                    {
-                        continue;
-                    }
-                }
-                catch (Exception ex)
-                {
-                    Log(_logger, LogLevel.Information, $"Error for quote on {sym} - {ex.Message}");
-                    continue;
-                }
+                //try
+                //{
+                //    desc = quote?["Name"]?.ToString();
+                //    if (desc == null)
+                //    {
+                //        continue;
+                //    }
+                //}
+                //catch (Exception ex)
+                //{
+                //    Log(_logger, LogLevel.Information, $"Error for quote on {sym} - {ex.Message}");
+                //    continue;
+                //}
 
                 Log(_logger, LogLevel.Information, $"Checking {sym} - ({desc}) for status Update");
 

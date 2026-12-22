@@ -171,7 +171,7 @@ namespace TMDInvestments.Services
                     goto Retry;
                 }
                 int moverCnt = 0;
-                int movers = result.GetProperty("screeners").GetArrayLength() + results.Length;
+                int movers = result.GetProperty("screeners").GetArrayLength();// + results.Length;
                 System.Array.Resize(ref results, movers);   
                 foreach (var mover in result.GetProperty("screeners").EnumerateArray())
                 {
@@ -179,11 +179,19 @@ namespace TMDInvestments.Services
                     //{
                     //    var TEST = 1;
                     //}
-                    results[moverCnt] = new JsonObject();
-                    results[moverCnt] = await GetQuoteAsync(mover.GetProperty("symbol").ToString(), true, false);
+                    var tempResults = await GetQuoteAsync(mover.GetProperty("symbol").ToString(), true, false);
+                    if(tempResults != null)
+                    {
+                        results[moverCnt] = new JsonObject();
+                        results[moverCnt] = tempResults;
+
+                    }
+                    //results[moverCnt] = new JsonObject();
+                    //results[moverCnt] = await GetQuoteAsync(mover.GetProperty("symbol").ToString(), true, false);
                     moverCnt++;
                 }
-                
+                Task.Delay(250).Wait(); //Delay for 2.5 seconds to avoid rate limiting
+
             }
             return results;
         }
@@ -310,10 +318,10 @@ namespace TMDInvestments.Services
             }
             //return results;
         }
-        public dynamic GetOrders(string fromDate, string toDate)
+        public async Task<JsonElement> GetOrdersAsync(string fromDate, string toDate)
         {
             int? fetchRetry = 0;
-            dynamic? results = null;
+            JsonElement results = new JsonElement();
             bool success = false;
         Retry:
             headers = new Dictionary<string, object>();
@@ -322,7 +330,7 @@ namespace TMDInvestments.Services
             //&status=PENDING_ACTIVATION
             try
             {
-                results = client.Get($"trader/v1/orders?fromEnteredTime={fromDate}&toEnteredTime={toDate}", $"Bearer {System.Text.Encoding.Default.GetString(_token.Access_Token)}", headers).Result;
+                results = await client.Get($"trader/v1/orders?fromEnteredTime={fromDate}&toEnteredTime={toDate}&status=FILLED", $"Bearer {System.Text.Encoding.Default.GetString(_token.Access_Token)}", headers);
             }
             catch (Exception ex)
             {
@@ -330,7 +338,7 @@ namespace TMDInvestments.Services
                 //results = client.Get($"trader/v1/orders?fromEnteredTime={fromDate}&toEnteredTime={toDate}", $"Bearer {System.Text.Encoding.Default.GetString(_token.Access_Token)}", headers);
                 //return results;
             }
-            if (results?.ValueKind == JsonValueKind.Object && results?.TryGetProperty("errors", out JsonElement value))
+            if (results.ValueKind == JsonValueKind.Object && results.TryGetProperty("errors", out JsonElement value))
             {
                 if (fetchRetry == 3)
                 {
@@ -344,7 +352,7 @@ namespace TMDInvestments.Services
                     FetchToken("", ref success, true);
                     //System.Threading.Thread.Sleep(6000); //Five Seconds.
                     //GetAccountInfo(ref results);
-                    _token = _ctx.Token.Where(x => x.TokenType == TokenType.SchwabToken).FirstOrDefault();
+                    _token = _ctx?.Token.Where(x => x.TokenType == TokenType.SchwabToken).FirstOrDefault();
                     goto Retry;
                 }
             }
@@ -755,17 +763,17 @@ namespace TMDInvestments.Services
         {
             DateTime startDate = DateTime.Now.AddDays(-45);
             DateTime endDate = DateTime.Now;
-            int? shortCnt = 0;
-            int? longCnt = 0;
+            //int? shortCnt = 0;
+            //int? longCnt = 0;
 
             var movers = await GetMoversAsync();
-            foreach (var mover in movers)
-            {
-                if (mover == null) { continue; }
+            //foreach (var mover in movers)
+            //{
+            //    if (mover == null) { continue; }
 
-                shortCnt = 0;
-                longCnt = 0;
-            }
+            //    //shortCnt = 0;
+            //    //longCnt = 0;
+            //}
             return movers.OrderByDescending(m => m?["longCnt"]?.GetValue<int>()).ToArray();
         }
 

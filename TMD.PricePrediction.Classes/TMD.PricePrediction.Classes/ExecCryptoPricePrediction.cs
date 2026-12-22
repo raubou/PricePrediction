@@ -179,7 +179,7 @@ namespace TMD.PricePrediction.Classes
                     //if (crypto?.QuoteRetry >= 50)
                     //    continue;
                     //Skip if status is not filled
-                    var status = cryptoTracker.AsNoTracking().Where(x => x.Coin == crypto["Symbol"].ToString()).FirstOrDefault()?.BuyStatus?.ToLower();
+                    var status = cryptoTracker?.AsNoTracking().Where(x => x.Coin == crypto["Symbol"].ToString())?.FirstOrDefault()?.BuyStatus?.ToLower();
                     if (status == "open" || status == "pending")
                         continue;
 

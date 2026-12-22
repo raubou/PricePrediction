@@ -16,6 +16,7 @@ using TMDInvestments.Context;
 using TMDInvestments.Models;
 using TMDInvestments.Models.Models.Polygon;
 using TMDInvestments.Services;
+using static Tensorboard.ApiDef.Types;
 
 namespace TMD.Services.Service
 {
@@ -276,6 +277,7 @@ namespace TMD.Services.Service
                         Array.Resize(ref gains, gains.Length + 1);
                     }
                 gains = gains.OrderByDescending(g => g?["longCnt"]?.GetValue<int>()).ToArray();
+                gains = gains.Where(x => x != null).ToArray();
                 if (LosersArray is not null)
                     foreach (var item in LosersArray)
                     {
@@ -301,6 +303,7 @@ namespace TMD.Services.Service
                         }
                     }
                 losses = losses.OrderByDescending(g => g?["longCnt"]?.GetValue<int>()).ToArray();
+                losses = losses.Where(x => x != null).ToArray();
                 GainersandLosers.Gainers = gains;
                 GainersandLosers.Losers = losses;
             }

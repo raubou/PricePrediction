@@ -342,7 +342,7 @@ namespace PricePredictionTest
             float? price = 0;
             string? status = string.Empty;
             Orders orderFirst = null;
-            var results = SchwabService.GetOrders(DateTime.Now.AddDays(-21).ToString("O"), DateTime.Now.ToString("O"));
+            var results = SchwabService.GetOrdersAsync(DateTime.Now.AddDays(-21).ToString("O"), DateTime.Now.ToString("O")).Result;
             IEnumerable<Orders>? orders = System.Text.Json.JsonSerializer.Deserialize<IEnumerable<Orders>>(results);
             //Orders order = orders.Where(x => x?.orderLegCollection[0]?.instrument?.symbol == "CWAN").FirstOrDefault();
             foreach (var order in orders)

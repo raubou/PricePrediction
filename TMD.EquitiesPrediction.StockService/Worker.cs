@@ -65,13 +65,13 @@ namespace TMD.EquitiesPrediction.StockService
                     //if (helper.IsMarketOpenAndPeakForTrading())
                     //{
                     //    Helper.Log(_logger, LogLevel.Information, "Market Open And Peak For Trading.");                    
-                    //    //helper.CheckSchwabOrderStatus(ref totalAvailiableforLongTradeSchwab);
-                        //helper.CheckETradeOrderStatus(ref totalAvailiableforLongTradeETrade);
+                    //helper.CheckSchwabOrderStatus(ref totalAvailiableforLongTradeSchwab);
+                    //helper.CheckETradeOrderStatus(ref totalAvailiableforLongTradeETrade);
                     //    helper.UnloadAgingStocks();
-                    //    //totalAvailiableforLongTradeSchwab = 100;
-                    //    //totalAvailiableforLongTradeETrade = 100;
+                    //totalAvailiableforLongTradeSchwab = 100;
+                    //totalAvailiableforLongTradeETrade = 100;
                     //    //if (totalAvailiableforLongTradeSchwab > 5 || totalAvailiableforLongTradeETrade > 5)
-                    //    //    BuySellStockList = helper.GetQuoteList2();
+                    //BuySellStockList = helper.GetQuoteList2();
                     //    //exec1.Exec(totalAvailiableforLongTradeSchwab, stoppingToken, ref BuySellStockList);
                     //exec3.Exec(totalAvailiableforLongTradeETrade, stoppingToken, ref BuySellStockList);
                     //}
